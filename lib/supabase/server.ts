@@ -26,11 +26,15 @@ export async function createClient() {
 
 // Client avec droits admin (service_role) — contourne le RLS pour les opérations admin
 export async function createAdminClient() {
-  return createServerClient(
+  const { createClient } = await import('@supabase/supabase-js')
+  return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
     {
-      cookies: { getAll: () => [], setAll: () => {} },
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+      },
     }
   )
 }

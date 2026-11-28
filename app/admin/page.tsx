@@ -22,15 +22,21 @@ export default async function AdminPage() {
     .order('created_at', { ascending: false })
 
   return (
-    <main className="min-h-screen bg-gray-50">
-      <header className="bg-white shadow-sm sticky top-0 z-10">
-        <div className="max-w-2xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link href="/catalogue" className="text-amber-700 font-medium text-sm">
-            ← Catalogue
+    <main className="min-h-screen" style={{ background: '#F5F4F0' }}>
+      <header className="bg-white/90 backdrop-blur-md border-b border-black/[0.06] sticky top-0 z-10">
+        <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+          <Link
+            href="/catalogue"
+            className="flex items-center gap-1.5 text-sm font-medium text-[#6B6963] hover:text-[#1C1B18] transition"
+          >
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+            Catalogue
           </Link>
-          <h1 className="text-xl font-bold text-amber-900">Espace admin</h1>
+          <h1 className="text-[0.9375rem] font-bold text-[#1C1B18]">Espace admin</h1>
           <form action={signOut}>
-            <button className="text-sm text-gray-400">Déco</button>
+            <button className="text-sm text-[#6B6963] hover:text-[#1C1B18] font-medium transition">Sortir</button>
           </form>
         </div>
       </header>

@@ -85,7 +85,7 @@ export default function AdminPanel({ items: initial }: { items: Item[] }) {
         <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
           {/* Photo avec capture caméra */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Photo</label>
+            <label className="block text-xs font-semibold text-gray-500 tracking-wider uppercase mb-2">Photo</label>
             {photoPreview ? (
               <div className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -102,9 +102,12 @@ export default function AdminPanel({ items: initial }: { items: Item[] }) {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full border-2 border-dashed border-gray-200 rounded-xl p-8 text-center hover:border-amber-400 transition"
+                className="w-full border-2 border-dashed border-gray-200 rounded-xl p-8 text-center hover:border-gray-400 hover:bg-gray-50 transition"
               >
-                <span className="text-4xl block mb-2">📷</span>
+                <svg className="mx-auto mb-2 text-gray-300" width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
                 <span className="text-sm text-gray-500">
                   Prendre une photo ou choisir depuis la galerie
                 </span>
@@ -122,35 +125,35 @@ export default function AdminPanel({ items: initial }: { items: Item[] }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Titre *</label>
+            <label className="block text-xs font-semibold text-gray-500 tracking-wider uppercase mb-1.5">Titre *</label>
             <input
               name="title"
               type="text"
               required
               placeholder="Ex : Commode en chêne"
-              className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+            <label className="block text-xs font-semibold text-gray-500 tracking-wider uppercase mb-1.5">Description</label>
             <textarea
               name="description"
               rows={3}
               placeholder="Bon état, quelques éraflures…"
-              className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
+              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition resize-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-xs font-semibold text-gray-500 tracking-wider uppercase mb-1.5">
               Famille d'origine
             </label>
             <input
               name="origine"
               type="text"
               placeholder="Ex : Mamie Jeanne, Grenier, Cuisine…"
-              className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition"
             />
           </div>
 
@@ -163,7 +166,7 @@ export default function AdminPanel({ items: initial }: { items: Item[] }) {
           <button
             type="submit"
             disabled={isPending}
-            className="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-3 rounded-xl transition disabled:opacity-50"
+            className="w-full bg-[#1C1B18] hover:bg-[#2D2C29] text-white font-semibold py-3.5 rounded-xl text-sm transition active:scale-[0.98] disabled:opacity-50"
           >
             {isPending ? 'Ajout en cours…' : "Ajouter l'objet"}
           </button>

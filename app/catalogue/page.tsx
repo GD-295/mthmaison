@@ -58,31 +58,29 @@ export default async function CataloguePage({
   const filtered = selectedOrigine ? items.filter((i) => i.origine === selectedOrigine) : items
 
   return (
-    <main className="min-h-screen" style={{ background: '#faf9f7' }}>
+    <main className="min-h-screen" style={{ background: '#F5F4F0' }}>
 
       {/* En-tête */}
-      <header className="sticky top-0 z-10 bg-white/80 backdrop-blur-md border-b border-gray-100">
-        <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">🏡</span>
-            <div>
-              <h1 className="text-base font-bold text-gray-900 leading-none">Vide-Maison</h1>
-              <p className="text-xs text-gray-400">{filtered.length} objet{filtered.length !== 1 ? 's' : ''}</p>
-            </div>
+      <header className="sticky top-0 z-10 bg-white/90 backdrop-blur-md border-b border-black/[0.06]">
+        <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+          <div>
+            <h1 className="text-[0.9375rem] font-bold text-[#1C1B18] leading-none tracking-tight">Vide-Maison</h1>
+            <p className="text-xs text-[#A5A49F] mt-0.5">{filtered.length} objet{filtered.length !== 1 ? 's' : ''}</p>
           </div>
           <div className="flex items-center gap-2">
             {isAdmin && (
               <Link
                 href="/admin"
-                className="flex items-center gap-1 text-sm font-semibold text-white px-3 py-2 rounded-xl"
-                style={{ background: 'linear-gradient(135deg, #c2612a, #9c3a0e)' }}
+                className="flex items-center gap-1.5 text-sm font-semibold text-white bg-[#1C1B18] hover:bg-[#2D2C29] px-3.5 py-2 rounded-xl transition"
               >
-                <span>+</span>
-                <span>Ajouter</span>
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                  <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                Ajouter
               </Link>
             )}
             <form action={signOut}>
-              <button className="text-xs text-gray-400 px-3 py-2 rounded-xl hover:bg-gray-100 transition">
+              <button className="text-sm text-[#6B6963] px-3 py-2 rounded-xl hover:bg-black/5 transition font-medium">
                 Sortir
               </button>
             </form>
@@ -92,16 +90,15 @@ export default async function CataloguePage({
 
       {/* Filtres par origine */}
       {origines.length > 0 && (
-        <div className="bg-white border-b border-gray-100">
-          <div className="max-w-2xl mx-auto px-4 py-2 flex gap-2 overflow-x-auto scrollbar-none">
+        <div className="bg-white border-b border-black/[0.06]">
+          <div className="max-w-2xl mx-auto px-4 py-2.5 flex gap-2 overflow-x-auto scrollbar-none">
             <Link
               href="/catalogue"
               className={`flex-shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full transition ${
                 !selectedOrigine
-                  ? 'text-white shadow-sm'
-                  : 'text-gray-500 bg-gray-100 hover:bg-gray-200'
+                  ? 'bg-[#1C1B18] text-white'
+                  : 'text-[#6B6963] bg-[#F5F4F0] hover:bg-[#ECEAE4]'
               }`}
-              style={!selectedOrigine ? { background: 'linear-gradient(135deg, #c2612a, #9c3a0e)' } : {}}
             >
               Tout
             </Link>
@@ -111,10 +108,9 @@ export default async function CataloguePage({
                 href={`/catalogue?origine=${encodeURIComponent(origine)}`}
                 className={`flex-shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full transition ${
                   selectedOrigine === origine
-                    ? 'text-white shadow-sm'
-                    : 'text-gray-500 bg-gray-100 hover:bg-gray-200'
+                    ? 'bg-[#1C1B18] text-white'
+                    : 'text-[#6B6963] bg-[#F5F4F0] hover:bg-[#ECEAE4]'
                 }`}
-                style={selectedOrigine === origine ? { background: 'linear-gradient(135deg, #c2612a, #9c3a0e)' } : {}}
               >
                 {origine}
               </Link>

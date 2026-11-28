@@ -74,14 +74,14 @@ export default function AuthForm() {
             placeholder="vous@exemple.fr"
             autoComplete="email"
             inputMode="email"
-            className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition"
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
           />
         </div>
 
         {/* Mot de passe */}
         {mode === 'password' && (
           <div className="space-y-1.5">
-            <label htmlFor="password" className="text-xs font-semibold text-gray-500 tracking-wider uppercase">
+            <label htmlFor="password" className="text-xs font-semibold text-slate-500 tracking-wider uppercase">
               Mot de passe
             </label>
             <div className="relative">
@@ -94,7 +94,7 @@ export default function AuthForm() {
                 minLength={6}
                 placeholder="••••••••"
                 autoComplete="current-password"
-                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
                 style={{ paddingRight: '3rem' }}
               />
               <button
@@ -135,7 +135,7 @@ export default function AuthForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-gray-900 text-white font-semibold py-3.5 rounded-xl text-sm transition-all active:scale-[0.98] disabled:opacity-50 hover:bg-gray-800 flex items-center justify-center gap-2"
+          className="w-full bg-blue-600 text-white font-semibold py-3.5 rounded-xl text-sm transition-all active:scale-[0.98] disabled:opacity-50 hover:bg-blue-700 flex items-center justify-center gap-2"
         >
           {loading && (
             <svg className="animate-spin w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24">

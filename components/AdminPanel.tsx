@@ -2,9 +2,9 @@
 
 import { useState, useRef, useTransition } from 'react'
 import { createItem, updateItemStatus, deleteItem } from '@/lib/actions'
-import type { Item } from '@/types'
+import type { ItemWithInterests } from '@/types'
 
-export default function AdminPanel({ items: initial }: { items: Item[] }) {
+export default function AdminPanel({ items: initial }: { items: ItemWithInterests[] }) {
   const [items, setItems] = useState(initial)
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
   const [photoData, setPhotoData] = useState<string>('null')
@@ -13,7 +13,6 @@ export default function AdminPanel({ items: initial }: { items: Item[] }) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
 
-  // Compression côté navigateur via l'API Canvas (réduit la taille avant envoi)
   const compressImage = (file: File): Promise<string> =>
     new Promise((resolve) => {
       const reader = new FileReader()
@@ -53,13 +52,13 @@ export default function AdminPanel({ items: initial }: { items: Item[] }) {
     startTransition(async () => {
       const result = await createItem(fd)
       if (result.error) {
-        setMessage({ text: `❌ ${result.error}`, ok: false })
+        setMessage({ text: result.error, ok: false })
       } else {
-        setMessage({ text: '✅ Objet ajouté !', ok: true })
+        setMessage({ text: 'Objet ajouté avec succès.', ok: true })
         setPhotoPreview(null)
         setPhotoData('null')
         formRef.current?.reset()
-        setTimeout(() => setMessage(null), 3000)
+        setTimeout(() => setMessage(null), 4000)
       }
     })
   }
@@ -71,49 +70,50 @@ export default function AdminPanel({ items: initial }: { items: Item[] }) {
   }
 
   const handleDelete = (id: string) => {
-    if (!confirm('Supprimer cet objet ?')) return
+    if (!confirm('Supprimer définitivement cet objet ?')) return
     setItems((prev) => prev.filter((i) => i.id !== id))
     startTransition(() => deleteItem(id))
   }
 
   return (
     <div className="space-y-6">
+
       {/* Formulaire d'ajout */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Ajouter un objet</h2>
+      <div className="bg-white rounded-xl border border-slate-200 p-5">
+        <h2 className="text-base font-semibold text-slate-800 mb-4">Ajouter un objet</h2>
 
         <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
-          {/* Photo avec capture caméra */}
+
+          {/* Photo */}
           <div>
-            <label className="block text-xs font-semibold text-gray-500 tracking-wider uppercase mb-2">Photo</label>
+            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+              Photo
+            </label>
             {photoPreview ? (
               <div className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photoPreview} alt="Aperçu" className="w-full rounded-xl object-cover max-h-64" />
+                <img src={photoPreview} alt="Aperçu" className="w-full rounded-lg object-cover max-h-56" />
                 <button
                   type="button"
                   onClick={() => { setPhotoPreview(null); setPhotoData('null') }}
-                  className="absolute top-2 right-2 bg-black/50 text-white rounded-full w-7 h-7 text-sm font-bold flex items-center justify-center"
+                  className="absolute top-2 right-2 bg-black/50 hover:bg-black/70 text-white rounded-full w-7 h-7 flex items-center justify-center transition text-sm font-bold"
                 >
-                  ✕
+                  ×
                 </button>
               </div>
             ) : (
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full border-2 border-dashed border-gray-200 rounded-xl p-8 text-center hover:border-gray-400 hover:bg-gray-50 transition"
+                className="w-full border-2 border-dashed border-slate-200 rounded-lg p-6 text-center hover:border-blue-400 hover:bg-blue-50 transition"
               >
-                <svg className="mx-auto mb-2 text-gray-300" width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                <svg className="mx-auto mb-2 text-slate-300" width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z" />
                 </svg>
-                <span className="text-sm text-gray-500">
-                  Prendre une photo ou choisir depuis la galerie
-                </span>
+                <span className="text-sm text-slate-500">Prendre une photo ou choisir depuis la galerie</span>
               </button>
             )}
-            {/* accept="image/*" capture="environment" = ouvre directement la caméra arrière sur mobile */}
             <input
               ref={fileInputRef}
               type="file"
@@ -124,41 +124,48 @@ export default function AdminPanel({ items: initial }: { items: Item[] }) {
             />
           </div>
 
+          {/* Titre */}
           <div>
-            <label className="block text-xs font-semibold text-gray-500 tracking-wider uppercase mb-1.5">Titre *</label>
+            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+              Titre <span className="text-red-400">*</span>
+            </label>
             <input
               name="title"
               type="text"
               required
               placeholder="Ex : Commode en chêne"
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
             />
           </div>
 
+          {/* Description */}
           <div>
-            <label className="block text-xs font-semibold text-gray-500 tracking-wider uppercase mb-1.5">Description</label>
+            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+              Description
+            </label>
             <textarea
               name="description"
               rows={3}
               placeholder="Bon état, quelques éraflures…"
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition resize-none"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none"
             />
           </div>
 
+          {/* Origine */}
           <div>
-            <label className="block text-xs font-semibold text-gray-500 tracking-wider uppercase mb-1.5">
+            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
               Famille d'origine
             </label>
             <input
               name="origine"
               type="text"
               placeholder="Ex : Mamie Jeanne, Grenier, Cuisine…"
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
             />
           </div>
 
           {message && (
-            <p className={`text-sm rounded-lg px-3 py-2 ${message.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
+            <p className={`text-sm rounded-lg px-3 py-2.5 ${message.ok ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
               {message.text}
             </p>
           )}
@@ -166,50 +173,98 @@ export default function AdminPanel({ items: initial }: { items: Item[] }) {
           <button
             type="submit"
             disabled={isPending}
-            className="w-full bg-[#1C1B18] hover:bg-[#2D2C29] text-white font-semibold py-3.5 rounded-xl text-sm transition active:scale-[0.98] disabled:opacity-50"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg text-sm transition active:scale-[0.98] disabled:opacity-50"
           >
             {isPending ? 'Ajout en cours…' : "Ajouter l'objet"}
           </button>
         </form>
       </div>
 
-      {/* Liste des objets existants */}
+      {/* Tableau des objets */}
       {items.length > 0 && (
-        <div>
-          <h2 className="text-base font-semibold text-gray-700 mb-3">
-            Objets publiés ({items.length})
-          </h2>
-          <div className="space-y-2">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="px-5 py-3 border-b border-slate-100">
+            <h2 className="text-sm font-semibold text-slate-700">
+              Objets publiés — {items.length}
+            </h2>
+          </div>
+
+          <div className="divide-y divide-slate-100">
             {items.map((item) => (
-              <div
-                key={item.id}
-                className="bg-white rounded-2xl border border-gray-100 shadow-sm px-4 py-3 flex items-center gap-3"
-              >
+              <div key={item.id} className="flex gap-3 p-3 items-start">
+
+                {/* Photo miniature */}
+                {item.photoUrl ? (
+                  <a href={item.photoUrl} target="_blank" rel="noreferrer" className="shrink-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.photoUrl}
+                      alt={item.title}
+                      className="w-14 h-14 object-cover rounded-lg border border-slate-200"
+                    />
+                  </a>
+                ) : (
+                  <div className="shrink-0 w-14 h-14 bg-slate-100 rounded-lg flex items-center justify-center border border-slate-200">
+                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#CBD5E1" strokeWidth="1.5">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909" />
+                    </svg>
+                  </div>
+                )}
+
+                {/* Infos */}
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-gray-900 truncate text-sm">{item.title}</p>
+                  <div className="flex items-start justify-between gap-2 mb-1">
+                    <p className="text-sm font-semibold text-slate-800 leading-tight truncate">
+                      {item.title}
+                    </p>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        onClick={() => handleStatusToggle(item.id, item.status)}
+                        disabled={isPending}
+                        className={`text-xs font-semibold px-2 py-1 rounded-full border transition ${
+                          item.status === 'available'
+                            ? 'text-emerald-700 bg-emerald-50 border-emerald-200 hover:bg-emerald-100'
+                            : 'text-amber-700 bg-amber-50 border-amber-200 hover:bg-amber-100'
+                        }`}
+                      >
+                        {item.status === 'available' ? 'Dispo' : 'Choisi'}
+                      </button>
+                      <button
+                        onClick={() => handleDelete(item.id)}
+                        disabled={isPending}
+                        className="text-slate-300 hover:text-red-500 transition p-1 rounded"
+                        title="Supprimer"
+                      >
+                        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                          <polyline points="3 6 5 6 21 6" />
+                          <path d="M19 6l-1 14H6L5 6" />
+                          <path d="M10 11v6M14 11v6" />
+                          <path d="M9 6V4h6v2" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
                   {item.origine && (
-                    <p className="text-xs text-amber-700 truncate">{item.origine}</p>
+                    <p className="text-xs text-blue-600 mb-1">{item.origine}</p>
+                  )}
+
+                  {/* Intéressés */}
+                  {item.interest_count > 0 ? (
+                    <div>
+                      <p className="text-xs font-semibold text-slate-500 mb-0.5">
+                        {item.interest_count} intéressé{item.interest_count > 1 ? 's' : ''}
+                      </p>
+                      <div className="space-y-0.5">
+                        {item.interestedUsers.map((email, i) => (
+                          <p key={i} className="text-xs text-slate-500 truncate">• {email}</p>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-300">Aucun intérêt</p>
                   )}
                 </div>
-                <button
-                  onClick={() => handleStatusToggle(item.id, item.status)}
-                  disabled={isPending}
-                  className={`flex-shrink-0 text-xs px-2 py-1 rounded-full font-medium transition ${
-                    item.status === 'available'
-                      ? 'bg-green-100 text-green-700'
-                      : 'bg-orange-100 text-orange-700'
-                  }`}
-                >
-                  {item.status === 'available' ? 'Dispo' : 'Choisi'}
-                </button>
-                <button
-                  onClick={() => handleDelete(item.id)}
-                  disabled={isPending}
-                  className="flex-shrink-0 text-red-300 hover:text-red-500 transition text-lg"
-                  title="Supprimer"
-                >
-                  🗑
-                </button>
               </div>
             ))}
           </div>

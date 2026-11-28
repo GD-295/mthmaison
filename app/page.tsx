@@ -4,7 +4,7 @@ import AuthForm from '@/components/AuthForm'
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center bg-[#18181B] px-5 py-12">
+    <main className="min-h-screen flex flex-col items-center justify-center bg-[#1E3A5F] px-5 py-12">
       <div className="w-full max-w-sm">
 
         {/* Branding */}

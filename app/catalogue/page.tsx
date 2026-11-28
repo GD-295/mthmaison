@@ -58,29 +58,29 @@ export default async function CataloguePage({
   const filtered = selectedOrigine ? items.filter((i) => i.origine === selectedOrigine) : items
 
   return (
-    <main className="min-h-screen" style={{ background: '#F5F4F0' }}>
+    <main className="min-h-screen bg-slate-100">
 
       {/* En-tête */}
-      <header className="sticky top-0 z-10 bg-white/90 backdrop-blur-md border-b border-black/[0.06]">
-        <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-10 bg-white border-b border-slate-200">
+        <div className="max-w-2xl mx-auto px-5 py-3 flex items-center justify-between gap-3">
           <div>
-            <h1 className="text-[0.9375rem] font-bold text-[#1C1B18] leading-none tracking-tight">Vide-Maison</h1>
-            <p className="text-xs text-[#A5A49F] mt-0.5">{filtered.length} objet{filtered.length !== 1 ? 's' : ''}</p>
+            <h1 className="text-base font-bold text-slate-800 leading-none">Vide-Maison</h1>
+            <p className="text-xs text-slate-400 mt-0.5">{filtered.length} objet{filtered.length !== 1 ? 's' : ''}</p>
           </div>
           <div className="flex items-center gap-2">
             {isAdmin && (
               <Link
                 href="/admin"
-                className="flex items-center gap-1.5 text-sm font-semibold text-white bg-[#1C1B18] hover:bg-[#2D2C29] px-3.5 py-2 rounded-xl transition"
+                className="flex items-center gap-1.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 px-3 py-2 rounded-lg transition"
               >
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                   <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
                 </svg>
                 Ajouter
               </Link>
             )}
             <form action={signOut}>
-              <button className="text-sm text-[#6B6963] px-3 py-2 rounded-xl hover:bg-black/5 transition font-medium">
+              <button className="text-sm text-slate-500 hover:text-slate-700 px-3 py-2 rounded-lg hover:bg-slate-100 transition font-medium">
                 Sortir
               </button>
             </form>
@@ -90,14 +90,14 @@ export default async function CataloguePage({
 
       {/* Filtres par origine */}
       {origines.length > 0 && (
-        <div className="bg-white border-b border-black/[0.06]">
-          <div className="max-w-2xl mx-auto px-4 py-2.5 flex gap-2 overflow-x-auto scrollbar-none">
+        <div className="bg-white border-b border-slate-200">
+          <div className="max-w-2xl mx-auto px-5 py-2 flex gap-1.5 overflow-x-auto scrollbar-none">
             <Link
               href="/catalogue"
               className={`flex-shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full transition ${
                 !selectedOrigine
-                  ? 'bg-[#1C1B18] text-white'
-                  : 'text-[#6B6963] bg-[#F5F4F0] hover:bg-[#ECEAE4]'
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-500 bg-slate-100 hover:bg-slate-200'
               }`}
             >
               Tout
@@ -108,8 +108,8 @@ export default async function CataloguePage({
                 href={`/catalogue?origine=${encodeURIComponent(origine)}`}
                 className={`flex-shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full transition ${
                   selectedOrigine === origine
-                    ? 'bg-[#1C1B18] text-white'
-                    : 'text-[#6B6963] bg-[#F5F4F0] hover:bg-[#ECEAE4]'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-slate-500 bg-slate-100 hover:bg-slate-200'
                 }`}
               >
                 {origine}
@@ -119,8 +119,8 @@ export default async function CataloguePage({
         </div>
       )}
 
-      {/* Objets */}
-      <div className="max-w-2xl mx-auto px-4 py-5">
+      {/* Grille 3 colonnes, padding 20px */}
+      <div className="max-w-2xl mx-auto" style={{ padding: '12px 20px 32px' }}>
         <ItemGrid items={filtered} isAdmin={isAdmin} />
       </div>
     </main>

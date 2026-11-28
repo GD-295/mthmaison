@@ -94,50 +94,91 @@ export default async function CataloguePage() {
             Récapitulatif des intérêts
           </h2>
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            {/* En-tête */}
-            <div className="flex items-center justify-between px-4 py-2 bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              <span>Objet</span>
-              <span>Intéressés</span>
-            </div>
-
-            {items.length === 0 && (
-              <p className="px-4 py-6 text-sm text-slate-400 text-center">Aucun objet.</p>
-            )}
-
-            {items.map((item) => (
-              <div key={item.id} className="border-b border-slate-100 last:border-0 px-4 py-3">
-                <div className="flex items-start justify-between gap-3 mb-1">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-800 truncate">{item.title}</p>
-                    {item.origine && (
-                      <p className="text-xs text-blue-600">{item.origine}</p>
-                    )}
-                  </div>
-                  <span
-                    className={`shrink-0 text-xs font-bold px-2.5 py-0.5 rounded-full ${
-                      item.interest_count > 0
-                        ? 'bg-blue-100 text-blue-700'
-                        : 'bg-slate-100 text-slate-400'
-                    }`}
-                  >
-                    {item.interest_count} intéressé{item.interest_count > 1 ? 's' : ''}
-                  </span>
-                </div>
-
-                {item.interestedUsers.length > 0 ? (
-                  <ul className="mt-1.5 space-y-0.5 pl-1">
-                    {item.interestedUsers.map((email, i) => (
-                      <li key={i} className="text-xs text-slate-600 flex items-center gap-1.5">
-                        <span className="text-blue-400">•</span>
-                        {email}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-xs text-slate-400 italic mt-1">Aucune personne intéressée.</p>
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-200">
+                  <th className="text-left text-xs font-semibold text-slate-500 uppercase tracking-wider px-3 py-2.5 w-14">
+                    Photo
+                  </th>
+                  <th className="text-left text-xs font-semibold text-slate-500 uppercase tracking-wider px-3 py-2.5">
+                    Titre
+                  </th>
+                  <th className="text-center text-xs font-semibold text-slate-500 uppercase tracking-wider px-3 py-2.5 w-20">
+                    Nb
+                  </th>
+                  <th className="text-left text-xs font-semibold text-slate-500 uppercase tracking-wider px-3 py-2.5">
+                    Personnes intéressées
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.length === 0 && (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-6 text-sm text-slate-400 text-center">
+                      Aucun objet.
+                    </td>
+                  </tr>
                 )}
-              </div>
-            ))}
+                {items.map((item) => (
+                  <tr key={item.id} className="border-b border-slate-100 last:border-0 align-top">
+                    {/* Photo */}
+                    <td className="px-3 py-2.5">
+                      {item.photoUrl ? (
+                        <img
+                          src={item.photoUrl}
+                          alt={item.title}
+                          className="rounded object-cover"
+                          style={{ width: 44, height: 44, flexShrink: 0 }}
+                        />
+                      ) : (
+                        <div
+                          className="rounded bg-slate-100 flex items-center justify-center"
+                          style={{ width: 44, height: 44 }}
+                        >
+                          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#CBD5E1" strokeWidth="1.5">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
+                          </svg>
+                        </div>
+                      )}
+                    </td>
+                    {/* Titre + famille */}
+                    <td className="px-3 py-2.5">
+                      <p className="font-semibold text-slate-800 leading-snug">{item.title}</p>
+                      {item.origine && (
+                        <p className="text-xs text-blue-500 mt-0.5">{item.origine}</p>
+                      )}
+                    </td>
+                    {/* Nombre */}
+                    <td className="px-3 py-2.5 text-center">
+                      <span
+                        className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full ${
+                          item.interest_count > 0
+                            ? 'bg-blue-100 text-blue-700'
+                            : 'bg-slate-100 text-slate-400'
+                        }`}
+                      >
+                        {item.interest_count}
+                      </span>
+                    </td>
+                    {/* Emails */}
+                    <td className="px-3 py-2.5">
+                      {item.interestedUsers.length > 0 ? (
+                        <ul className="space-y-0.5">
+                          {item.interestedUsers.map((email, i) => (
+                            <li key={i} className="text-xs text-slate-600 flex items-center gap-1">
+                              <span className="text-blue-400 shrink-0">•</span>
+                              {email}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <span className="text-xs text-slate-400 italic">—</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}

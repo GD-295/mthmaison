@@ -7,17 +7,12 @@ import ItemGrid from '@/components/ItemGrid'
 import Link from 'next/link'
 import type { ItemWithInterests } from '@/types'
 
-export default async function CataloguePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ origine?: string }>
-}) {
+export default async function CataloguePage() {
   const supabase = await createClient()
   const { data: { session } } = await supabase.auth.getSession()
   const user = session?.user
   if (!user) redirect('/')
 
-  const { origine: selectedOrigine } = await searchParams
   const adminSupabase = await createAdminClient()
 
   const { data: rawItems } = await adminSupabase
@@ -54,8 +49,6 @@ export default async function CataloguePage({
   )
 
   const isAdmin = user.email === process.env.ADMIN_EMAIL
-  const origines = [...new Set(items.map((i) => i.origine).filter(Boolean))] as string[]
-  const filtered = selectedOrigine ? items.filter((i) => i.origine === selectedOrigine) : items
 
   return (
     <main className="min-h-screen bg-slate-100">
@@ -65,7 +58,7 @@ export default async function CataloguePage({
         <div className="max-w-2xl mx-auto px-5 py-3 flex items-center justify-between gap-3">
           <div>
             <h1 className="text-base font-bold text-slate-800 leading-none">Vide-Maison</h1>
-            <p className="text-xs text-slate-400 mt-0.5">{filtered.length} objet{filtered.length !== 1 ? 's' : ''}</p>
+            <p className="text-xs text-slate-400 mt-0.5">{items.length} objet{items.length !== 1 ? 's' : ''}</p>
           </div>
           <div className="flex items-center gap-2">
             {isAdmin && (
@@ -88,40 +81,10 @@ export default async function CataloguePage({
         </div>
       </header>
 
-      {/* Filtres par origine */}
-      {origines.length > 0 && (
-        <div className="bg-white border-b border-slate-200">
-          <div className="max-w-2xl mx-auto px-5 py-2 flex gap-1.5 overflow-x-auto scrollbar-none">
-            <Link
-              href="/catalogue"
-              className={`flex-shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full transition ${
-                !selectedOrigine
-                  ? 'bg-blue-600 text-white'
-                  : 'text-slate-500 bg-slate-100 hover:bg-slate-200'
-              }`}
-            >
-              Tout
-            </Link>
-            {origines.map((origine) => (
-              <Link
-                key={origine}
-                href={`/catalogue?origine=${encodeURIComponent(origine)}`}
-                className={`flex-shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full transition ${
-                  selectedOrigine === origine
-                    ? 'bg-blue-600 text-white'
-                    : 'text-slate-500 bg-slate-100 hover:bg-slate-200'
-                }`}
-              >
-                {origine}
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
 
       {/* Grille 3 colonnes, padding 20px */}
       <div className="max-w-2xl mx-auto" style={{ padding: '12px 20px 32px' }}>
-        <ItemGrid items={filtered} isAdmin={isAdmin} />
+        <ItemGrid items={items} isAdmin={isAdmin} />
       </div>
 
       {/* Tableau récapitulatif admin — tous les objets × intéressés */}

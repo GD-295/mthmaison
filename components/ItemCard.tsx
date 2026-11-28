@@ -46,16 +46,8 @@ export default function ItemCard({ item, isAdmin, onToggleInterest }: Props) {
           </div>
         )}
 
-        {/* Overlay bas : statut à gauche, cœur à droite */}
-        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-1.5"
-          style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.35) 0%, transparent 100%)' }}>
-          <span
-            className="text-[8px] font-bold px-1.5 py-0.5 rounded-full text-white leading-tight"
-            style={{ background: item.status === 'available' ? 'rgba(5,150,105,0.9)' : 'rgba(217,119,6,0.9)' }}
-          >
-            {item.status === 'available' ? 'Dispo' : 'Choisi'}
-          </span>
-
+        {/* Overlay bas : cœur à droite uniquement */}
+        <div className="absolute bottom-1.5 right-1.5">
           <button
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); onToggleInterest(item.id, item.user_interested) }}
             className="w-7 h-7 rounded-full flex items-center justify-center bg-white/90 shadow-sm transition-transform active:scale-90"
@@ -72,9 +64,6 @@ export default function ItemCard({ item, isAdmin, onToggleInterest }: Props) {
             >
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
             </svg>
-            {item.interest_count > 0 && (
-              <span className="sr-only">{item.interest_count} intéressé{item.interest_count > 1 ? 's' : ''}</span>
-            )}
           </button>
         </div>
       </div>

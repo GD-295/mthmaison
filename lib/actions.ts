@@ -20,14 +20,17 @@ export async function toggleInterest(itemId: string, currentlyInterested: boolea
   const user = session?.user
   if (!user) throw new Error('Non authentifié')
 
+  // Utilise le client admin pour contourner les RLS (comme pour les items)
+  const adminSupabase = await createAdminClient()
+
   if (currentlyInterested) {
-    await supabase
+    await adminSupabase
       .from('interests')
       .delete()
       .eq('item_id', itemId)
       .eq('user_id', user.id)
   } else {
-    await supabase.from('interests').insert({
+    await adminSupabase.from('interests').insert({
       item_id: itemId,
       user_id: user.id,
       user_email: user.email,

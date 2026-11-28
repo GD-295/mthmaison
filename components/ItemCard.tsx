@@ -98,24 +98,72 @@ export default function ItemCard({ item, isAdmin, onToggleInterest }: Props) {
       {/* Lightbox plein écran */}
       {lightbox && item.photoUrl && (
         <div
-          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9999,
+            backgroundColor: 'black',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: '100vw',
+            height: '100dvh',
+          }}
           onClick={() => setLightbox(false)}
         >
+          {/* Bouton fermer */}
           <button
-            className="absolute top-4 right-4 text-white text-3xl font-bold leading-none"
+            style={{
+              position: 'absolute',
+              top: 'env(safe-area-inset-top, 12px)',
+              right: 16,
+              zIndex: 10000,
+              color: 'white',
+              fontSize: 32,
+              background: 'rgba(0,0,0,0.5)',
+              border: 'none',
+              borderRadius: '50%',
+              width: 44,
+              height: 44,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+            }}
             onClick={() => setLightbox(false)}
             aria-label="Fermer"
           >
             ✕
           </button>
+
+          {/* Image — touch-action permet le pinch-to-zoom natif */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={item.photoUrl}
             alt={item.title}
-            className="max-w-full max-h-full object-contain rounded-xl"
+            style={{
+              maxWidth: '100vw',
+              maxHeight: '100dvh',
+              objectFit: 'contain',
+              touchAction: 'pinch-zoom',
+              userSelect: 'none',
+            }}
             onClick={(e) => e.stopPropagation()}
           />
-          <p className="absolute bottom-6 left-0 right-0 text-center text-white text-sm font-medium">
+
+          {/* Titre en bas */}
+          <p style={{
+            position: 'absolute',
+            bottom: 'env(safe-area-inset-bottom, 16px)',
+            left: 0,
+            right: 0,
+            textAlign: 'center',
+            color: 'white',
+            fontSize: 14,
+            padding: '8px 16px',
+            background: 'rgba(0,0,0,0.4)',
+          }}>
             {item.title}
           </p>
         </div>

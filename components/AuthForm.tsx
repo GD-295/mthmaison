@@ -22,7 +22,6 @@ export default function AuthForm() {
     setLoading(true)
     setError(null)
     setMessage(null)
-
     const supabase = createClient()
 
     if (mode === 'magic') {
@@ -32,43 +31,44 @@ export default function AuthForm() {
       })
       setLoading(false)
       if (err) return setError(err.message)
-      return setMessage('✉️ Un lien de connexion vous a été envoyé par e-mail !')
+      return setMessage('✉️ Un lien de connexion vous a été envoyé !')
     }
 
     if (isSignUp) {
       const { error: err } = await supabase.auth.signUp({
-        email,
-        password,
+        email, password,
         options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
       })
       setLoading(false)
       if (err) return setError(err.message)
-      return setMessage('✅ Vérifiez votre e-mail pour confirmer votre inscription !')
+      return setMessage('✅ Compte créé ! Connectez-vous.')
     }
 
     const { data, error: err } = await supabase.auth.signInWithPassword({ email, password })
     setLoading(false)
     if (err) {
-      setError(`Erreur : ${err.message}`)
+      setError('E-mail ou mot de passe incorrect.')
     } else if (data.session) {
       router.refresh()
       router.push('/catalogue')
     } else {
-      setError('Connexion échouée — aucune session reçue.')
+      setError('Connexion échouée.')
     }
   }
 
   return (
-    <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
-      {/* Bascule mode */}
-      <div className="flex gap-1 mb-6 bg-gray-100 rounded-2xl p-1">
+    <div className="rounded-3xl overflow-hidden shadow-2xl" style={{ background: 'rgba(255,255,255,0.97)' }}>
+      {/* Onglets mode */}
+      <div className="flex border-b border-gray-100">
         {(['password', 'magic'] as Mode[]).map((m) => (
           <button
             key={m}
             type="button"
             onClick={() => { setMode(m); setError(null); setMessage(null) }}
-            className={`flex-1 py-3 text-sm rounded-xl font-medium transition ${
-              mode === m ? 'bg-white shadow text-gray-900' : 'text-gray-500'
+            className={`flex-1 py-4 text-sm font-semibold transition-colors ${
+              mode === m
+                ? 'text-amber-700 border-b-2 border-amber-600'
+                : 'text-gray-400 hover:text-gray-600'
             }`}
           >
             {m === 'password' ? '🔑 Mot de passe' : '✨ Lien magique'}
@@ -76,10 +76,9 @@ export default function AuthForm() {
         ))}
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
-        {/* E-mail */}
+      <form onSubmit={handleSubmit} className="p-6 space-y-4">
         <div>
-          <label className="block text-base font-medium text-gray-700 mb-2">
+          <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
             Adresse e-mail
           </label>
           <input
@@ -90,14 +89,13 @@ export default function AuthForm() {
             placeholder="vous@exemple.fr"
             autoComplete="email"
             inputMode="email"
-            className="w-full border-2 border-gray-200 rounded-2xl px-5 py-4 text-lg focus:outline-none focus:border-amber-500"
+            className="w-full border border-gray-200 rounded-2xl px-4 py-4 text-base bg-gray-50 focus:outline-none focus:border-amber-500 focus:bg-white transition-colors"
           />
         </div>
 
-        {/* Mot de passe */}
         {mode === 'password' && (
           <div>
-            <label className="block text-base font-medium text-gray-700 mb-2">
+            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
               Mot de passe
             </label>
             <div className="relative">
@@ -107,16 +105,16 @@ export default function AuthForm() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={6}
-                placeholder="Votre mot de passe"
+                placeholder="••••••••"
                 autoComplete="current-password"
-                className="w-full border-2 border-gray-200 rounded-2xl px-5 py-4 text-lg focus:outline-none focus:border-amber-500"
-                style={{ paddingRight: '4rem' }}
+                className="w-full border border-gray-200 rounded-2xl px-4 py-4 text-base bg-gray-50 focus:outline-none focus:border-amber-500 focus:bg-white transition-colors"
+                style={{ paddingRight: '3.5rem' }}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-2xl leading-none"
                 tabIndex={-1}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-xl"
               >
                 {showPassword ? '🙈' : '👁️'}
               </button>
@@ -124,46 +122,37 @@ export default function AuthForm() {
           </div>
         )}
 
-        {/* Messages */}
         {error && (
-          <div className="bg-red-50 border border-red-200 rounded-2xl px-4 py-3 text-sm text-red-700">
+          <div className="bg-red-50 border border-red-100 rounded-2xl px-4 py-3 text-sm text-red-600">
             {error}
           </div>
         )}
         {message && (
-          <div className="bg-green-50 border border-green-200 rounded-2xl px-4 py-3 text-sm text-green-700">
+          <div className="bg-green-50 border border-green-100 rounded-2xl px-4 py-3 text-sm text-green-700">
             {message}
           </div>
         )}
 
-        {/* Bouton principal */}
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white font-bold py-5 text-lg rounded-2xl transition disabled:opacity-50"
+          className="w-full text-white font-bold py-4 rounded-2xl text-base transition active:scale-95 disabled:opacity-50"
+          style={{ background: 'linear-gradient(135deg, #c2612a, #9c3a0e)' }}
         >
-          {loading
-            ? 'Connexion…'
-            : mode === 'magic'
-            ? 'Envoyer le lien'
-            : isSignUp
-            ? "S'inscrire"
-            : 'Se connecter'}
+          {loading ? '…' : mode === 'magic' ? 'Envoyer le lien' : isSignUp ? "S'inscrire" : 'Se connecter'}
         </button>
-      </form>
 
-      {/* Basculer inscription / connexion */}
-      {mode === 'password' && (
-        <button
-          onClick={() => setIsSignUp(!isSignUp)}
-          className="w-full text-center text-sm text-gray-500 mt-5 py-2"
-        >
-          {isSignUp ? 'Déjà inscrit ? ' : 'Pas encore de compte ? '}
-          <span className="text-amber-700 font-semibold underline">
-            {isSignUp ? 'Se connecter' : "S'inscrire"}
-          </span>
-        </button>
-      )}
+        {mode === 'password' && (
+          <button
+            type="button"
+            onClick={() => setIsSignUp(!isSignUp)}
+            className="w-full text-center text-sm text-gray-400 py-1"
+          >
+            {isSignUp ? 'Déjà inscrit ? ' : 'Pas de compte ? '}
+            <span className="text-amber-700 font-semibold">{isSignUp ? 'Se connecter' : "S'inscrire"}</span>
+          </button>
+        )}
+      </form>
     </div>
   )
 }

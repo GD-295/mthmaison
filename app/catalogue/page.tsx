@@ -18,17 +18,13 @@ export default async function CataloguePage({
   if (!user) redirect('/')
 
   const { origine: selectedOrigine } = await searchParams
-
-  // Client admin pour contourner RLS en lecture
   const adminSupabase = await createAdminClient()
 
-  // Récupère tous les objets avec leurs intérêts associés
   const { data: rawItems } = await adminSupabase
     .from('items')
     .select('*, interests(id, user_id, user_email)')
     .order('created_at', { ascending: false })
 
-  // Récupère les intérêts de l'utilisateur connecté
   const { data: userInterests } = await adminSupabase
     .from('interests')
     .select('item_id')
@@ -36,7 +32,6 @@ export default async function CataloguePage({
 
   const userInterestIds = new Set((userInterests || []).map((i) => i.item_id))
 
-  // Génère des URLs signées (valables 1h) pour accéder aux photos privées
   const items: ItemWithInterests[] = await Promise.all(
     (rawItems || []).map(async (item) => {
       let photoUrl: string | null = null
@@ -59,49 +54,54 @@ export default async function CataloguePage({
   )
 
   const isAdmin = user.email === process.env.ADMIN_EMAIL
-
-  // Liste des origines uniques pour le filtre
   const origines = [...new Set(items.map((i) => i.origine).filter(Boolean))] as string[]
-
-  const filtered = selectedOrigine
-    ? items.filter((i) => i.origine === selectedOrigine)
-    : items
+  const filtered = selectedOrigine ? items.filter((i) => i.origine === selectedOrigine) : items
 
   return (
-    <main className="min-h-screen bg-gray-50">
-      {/* En-tête fixe */}
-      <header className="bg-white shadow-sm sticky top-0 z-10">
-        <div className="max-w-2xl mx-auto px-4 py-4 flex items-center justify-between">
-          <h1 className="text-xl font-bold text-amber-900">🏡 Vide-Maison</h1>
-          <div className="flex items-center gap-3">
+    <main className="min-h-screen" style={{ background: '#faf9f7' }}>
+
+      {/* En-tête */}
+      <header className="sticky top-0 z-10 bg-white/80 backdrop-blur-md border-b border-gray-100">
+        <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="text-2xl">🏡</span>
+            <div>
+              <h1 className="text-base font-bold text-gray-900 leading-none">Vide-Maison</h1>
+              <p className="text-xs text-gray-400">{filtered.length} objet{filtered.length !== 1 ? 's' : ''}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
             {isAdmin && (
               <Link
                 href="/admin"
-                className="bg-amber-600 text-white text-sm px-3 py-1.5 rounded-full font-medium"
+                className="flex items-center gap-1 text-sm font-semibold text-white px-3 py-2 rounded-xl"
+                style={{ background: 'linear-gradient(135deg, #c2612a, #9c3a0e)' }}
               >
-                + Ajouter
+                <span>+</span>
+                <span>Ajouter</span>
               </Link>
             )}
             <form action={signOut}>
-              <button className="text-sm text-gray-400 hover:text-gray-600">
-                Déconnexion
+              <button className="text-xs text-gray-400 px-3 py-2 rounded-xl hover:bg-gray-100 transition">
+                Sortir
               </button>
             </form>
           </div>
         </div>
       </header>
 
-      {/* Filtre par origine */}
+      {/* Filtres par origine */}
       {origines.length > 0 && (
         <div className="bg-white border-b border-gray-100">
           <div className="max-w-2xl mx-auto px-4 py-2 flex gap-2 overflow-x-auto scrollbar-none">
             <Link
               href="/catalogue"
-              className={`flex-shrink-0 text-sm px-3 py-1 rounded-full border transition ${
+              className={`flex-shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full transition ${
                 !selectedOrigine
-                  ? 'bg-amber-600 text-white border-amber-600'
-                  : 'text-gray-600 border-gray-200 hover:border-amber-400'
+                  ? 'text-white shadow-sm'
+                  : 'text-gray-500 bg-gray-100 hover:bg-gray-200'
               }`}
+              style={!selectedOrigine ? { background: 'linear-gradient(135deg, #c2612a, #9c3a0e)' } : {}}
             >
               Tout
             </Link>
@@ -109,11 +109,12 @@ export default async function CataloguePage({
               <Link
                 key={origine}
                 href={`/catalogue?origine=${encodeURIComponent(origine)}`}
-                className={`flex-shrink-0 text-sm px-3 py-1 rounded-full border transition ${
+                className={`flex-shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full transition ${
                   selectedOrigine === origine
-                    ? 'bg-amber-600 text-white border-amber-600'
-                    : 'text-gray-600 border-gray-200 hover:border-amber-400'
+                    ? 'text-white shadow-sm'
+                    : 'text-gray-500 bg-gray-100 hover:bg-gray-200'
                 }`}
+                style={selectedOrigine === origine ? { background: 'linear-gradient(135deg, #c2612a, #9c3a0e)' } : {}}
               >
                 {origine}
               </Link>
@@ -122,12 +123,8 @@ export default async function CataloguePage({
         </div>
       )}
 
-      {/* Liste des objets */}
+      {/* Objets */}
       <div className="max-w-2xl mx-auto px-4 py-5">
-        <p className="text-sm text-gray-400 mb-4">
-          {filtered.length} objet{filtered.length !== 1 ? 's' : ''}
-          {selectedOrigine ? ` · ${selectedOrigine}` : ''}
-        </p>
         <ItemGrid items={filtered} isAdmin={isAdmin} />
       </div>
     </main>

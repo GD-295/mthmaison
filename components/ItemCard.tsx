@@ -12,76 +12,85 @@ export default function ItemCard({ item, isAdmin, onToggleInterest }: Props) {
   const openPhoto = () => item.photoUrl && window.open(item.photoUrl, '_blank')
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div className="bg-white rounded-3xl overflow-hidden" style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04)' }}>
 
-      {/* Photo — tap pour ouvrir dans un nouvel onglet (zoom natif du navigateur) */}
+      {/* Photo */}
       {item.photoUrl ? (
         <button onClick={openPhoto} className="block w-full" aria-label="Ouvrir la photo">
-          <div className="w-full aspect-[4/3] bg-gray-100 overflow-hidden">
+          <div className="w-full overflow-hidden" style={{ aspectRatio: '4/3' }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={item.photoUrl}
               alt={item.title}
-              className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+              className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
               loading="lazy"
             />
           </div>
         </button>
       ) : (
-        <div className="w-full aspect-[4/3] bg-gray-50 flex items-center justify-center text-gray-300 text-5xl">
+        <div className="w-full flex items-center justify-center text-5xl text-gray-200" style={{ aspectRatio: '4/3', background: '#f5f4f2' }}>
           📦
         </div>
       )}
 
       <div className="p-4">
-        {/* Titre + statut */}
-        <div className="flex items-start justify-between gap-2 mb-1">
-          <h2 className="text-base font-semibold text-gray-900 leading-snug">{item.title}</h2>
-          <span className={`flex-shrink-0 text-xs px-2 py-0.5 rounded-full font-medium mt-0.5 ${
-            item.status === 'available'
-              ? 'bg-green-100 text-green-700'
-              : 'bg-orange-100 text-orange-700'
-          }`}>
-            {item.status === 'available' ? 'Disponible' : 'Choisi'}
+        {/* En-tête : titre + badge statut */}
+        <div className="flex items-start justify-between gap-3 mb-2">
+          <h2 className="text-base font-bold text-gray-900 leading-snug flex-1">{item.title}</h2>
+          <span
+            className="flex-shrink-0 text-xs font-bold px-2.5 py-1 rounded-full mt-0.5"
+            style={item.status === 'available'
+              ? { background: '#ecfdf5', color: '#065f46' }
+              : { background: '#fff7ed', color: '#9a3412' }
+            }
+          >
+            {item.status === 'available' ? '✓ Disponible' : '◉ Choisi'}
           </span>
         </div>
 
+        {/* Origine */}
         {item.origine && (
-          <p className="text-xs text-amber-700 font-medium mb-2">📦 {item.origine}</p>
+          <div className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full mb-2" style={{ background: '#fdf3ec', color: '#c2612a' }}>
+            <span>📦</span>
+            <span>{item.origine}</span>
+          </div>
         )}
 
+        {/* Description */}
         {item.description && (
-          <p className="text-sm text-gray-500 mb-3 leading-relaxed">{item.description}</p>
+          <p className="text-sm text-gray-500 leading-relaxed mb-3">{item.description}</p>
         )}
 
-        {/* Bouton intérêt */}
-        <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+        {/* Intérêt */}
+        <div className="flex items-center justify-between pt-3 mt-1 border-t border-gray-100">
           <button
             onClick={() => onToggleInterest(item.id, item.user_interested)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition active:scale-95 ${
-              item.user_interested
-                ? 'bg-amber-100 text-amber-900'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            }`}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold transition-all active:scale-95"
+            style={item.user_interested
+              ? { background: '#fdf3ec', color: '#9c3a0e' }
+              : { background: '#f4f4f4', color: '#666' }
+            }
           >
-            <span>{item.user_interested ? '⭐' : '☆'}</span>
-            <span>{item.user_interested ? 'Intéressé(e)' : 'Je suis intéressé(e)'}</span>
+            <span style={{ fontSize: 16 }}>{item.user_interested ? '⭐' : '☆'}</span>
+            <span>{item.user_interested ? 'Intéressé(e)' : 'Je veux cet objet'}</span>
           </button>
 
           {item.interest_count > 0 && (
-            <span className="text-xs text-gray-400">
-              {item.interest_count} intéressé{item.interest_count > 1 ? 's' : ''}
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full" style={{ background: '#f4f4f4', color: '#888' }}>
+              {item.interest_count} 🙋
             </span>
           )}
         </div>
 
-        {/* Admin : liste des personnes intéressées */}
+        {/* Admin : liste des intéressés */}
         {isAdmin && item.interestedUsers.length > 0 && (
-          <div className="mt-3 p-3 bg-amber-50 rounded-xl">
-            <p className="text-xs font-semibold text-amber-800 mb-1">👥 Intéressé(s) :</p>
-            {item.interestedUsers.map((email, i) => (
-              <p key={i} className="text-xs text-amber-900">• {email}</p>
-            ))}
+          <div className="mt-3 rounded-2xl p-3" style={{ background: '#fdf3ec' }}>
+            <p className="text-xs font-bold mb-1.5" style={{ color: '#9c3a0e' }}>👥 Intéressés :</p>
+            <div className="space-y-0.5">
+              {item.interestedUsers.map((email, i) => (
+                <p key={i} className="text-xs" style={{ color: '#c2612a' }}>• {email}</p>
+              ))}
+            </div>
           </div>
         )}
       </div>

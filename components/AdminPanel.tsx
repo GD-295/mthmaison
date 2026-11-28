@@ -51,16 +51,15 @@ export default function AdminPanel({ items: initial }: { items: Item[] }) {
     fd.set('photo', photoData)
 
     startTransition(async () => {
-      try {
-        await createItem(fd)
+      const result = await createItem(fd)
+      if (result.error) {
+        setMessage({ text: `❌ ${result.error}`, ok: false })
+      } else {
         setMessage({ text: '✅ Objet ajouté !', ok: true })
         setPhotoPreview(null)
         setPhotoData('null')
         formRef.current?.reset()
         setTimeout(() => setMessage(null), 3000)
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err)
-        setMessage({ text: `❌ ${msg}`, ok: false })
       }
     })
   }

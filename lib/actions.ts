@@ -39,45 +39,53 @@ export async function toggleInterest(itemId: string, currentlyInterested: boolea
 
 // ─── Gestion des objets (admin uniquement) ──────────────────────────
 
-export async function createItem(formData: FormData) {
-  const supabase = await createClient()
-  const { data: { session } } = await supabase.auth.getSession()
-  const user = session?.user
-  if (!user || user.email !== process.env.ADMIN_EMAIL) throw new Error('Non autorisé')
+export async function createItem(formData: FormData): Promise<{ error: string | null }> {
+  try {
+    const supabase = await createClient()
+    const { data: { session } } = await supabase.auth.getSession()
+    const user = session?.user
 
-  const adminSupabase = await createAdminClient()
-  const title = formData.get('title') as string
-  const description = formData.get('description') as string
-  const origine = formData.get('origine') as string
-  const photoData = formData.get('photo') as string
-
-  let photo_path: string | null = null
-
-  if (photoData && photoData !== 'null' && photoData.startsWith('data:')) {
-    const base64 = photoData.split(',')[1]
-    const buffer = Buffer.from(base64, 'base64')
-    const filename = `${crypto.randomUUID()}.jpg`
-
-    const { data: uploadData, error: uploadError } = await adminSupabase.storage
-      .from('items-photos')
-      .upload(filename, buffer, { contentType: 'image/jpeg', upsert: false })
-
-    if (!uploadError && uploadData) {
-      photo_path = uploadData.path
+    if (!user) return { error: `Non authentifié (session nulle)` }
+    if (user.email !== process.env.ADMIN_EMAIL) {
+      return { error: `Non autorisé — email: ${user.email}, admin attendu: ${process.env.ADMIN_EMAIL}` }
     }
+
+    const adminSupabase = await createAdminClient()
+    const title = formData.get('title') as string
+    const description = formData.get('description') as string
+    const origine = formData.get('origine') as string
+    const photoData = formData.get('photo') as string
+
+    let photo_path: string | null = null
+
+    if (photoData && photoData !== 'null' && photoData.startsWith('data:')) {
+      const base64 = photoData.split(',')[1]
+      const buffer = Buffer.from(base64, 'base64')
+      const filename = `${crypto.randomUUID()}.jpg`
+
+      const { data: uploadData, error: uploadError } = await adminSupabase.storage
+        .from('items-photos')
+        .upload(filename, buffer, { contentType: 'image/jpeg', upsert: false })
+
+      if (uploadError) return { error: `Upload photo: ${uploadError.message}` }
+      if (uploadData) photo_path = uploadData.path
+    }
+
+    const { error } = await adminSupabase.from('items').insert({
+      title,
+      description: description || null,
+      origine: origine || null,
+      photo_path,
+    })
+
+    if (error) return { error: `DB insert: ${error.message}` }
+
+    revalidatePath('/catalogue')
+    revalidatePath('/admin')
+    return { error: null }
+  } catch (e) {
+    return { error: `Exception: ${e instanceof Error ? e.message : String(e)}` }
   }
-
-  const { error } = await adminSupabase.from('items').insert({
-    title,
-    description: description || null,
-    origine: origine || null,
-    photo_path,
-  })
-
-  if (error) throw new Error(error.message)
-
-  revalidatePath('/catalogue')
-  revalidatePath('/admin')
 }
 
 export async function updateItemStatus(itemId: string, status: 'available' | 'chosen') {

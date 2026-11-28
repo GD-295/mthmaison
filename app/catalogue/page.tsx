@@ -123,6 +123,61 @@ export default async function CataloguePage({
       <div className="max-w-2xl mx-auto" style={{ padding: '12px 20px 32px' }}>
         <ItemGrid items={filtered} isAdmin={isAdmin} />
       </div>
+
+      {/* Tableau récapitulatif admin — tous les objets × intéressés */}
+      {isAdmin && (
+        <div className="max-w-2xl mx-auto px-5 pb-10">
+          <h2 className="text-sm font-bold text-slate-700 mb-3">
+            Récapitulatif des intérêts
+          </h2>
+          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            {/* En-tête */}
+            <div className="flex items-center justify-between px-4 py-2 bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <span>Objet</span>
+              <span>Intéressés</span>
+            </div>
+
+            {items.length === 0 && (
+              <p className="px-4 py-6 text-sm text-slate-400 text-center">Aucun objet.</p>
+            )}
+
+            {items.map((item) => (
+              <div key={item.id} className="border-b border-slate-100 last:border-0 px-4 py-3">
+                <div className="flex items-start justify-between gap-3 mb-1">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-800 truncate">{item.title}</p>
+                    {item.origine && (
+                      <p className="text-xs text-blue-600">{item.origine}</p>
+                    )}
+                  </div>
+                  <span
+                    className={`shrink-0 text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                      item.interest_count > 0
+                        ? 'bg-blue-100 text-blue-700'
+                        : 'bg-slate-100 text-slate-400'
+                    }`}
+                  >
+                    {item.interest_count} intéressé{item.interest_count > 1 ? 's' : ''}
+                  </span>
+                </div>
+
+                {item.interestedUsers.length > 0 ? (
+                  <ul className="mt-1.5 space-y-0.5 pl-1">
+                    {item.interestedUsers.map((email, i) => (
+                      <li key={i} className="text-xs text-slate-600 flex items-center gap-1.5">
+                        <span className="text-blue-400">•</span>
+                        {email}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-xs text-slate-400 italic mt-1">Aucune personne intéressée.</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </main>
   )
 }

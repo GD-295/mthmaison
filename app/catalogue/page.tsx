@@ -121,21 +121,21 @@ export default async function CataloguePage() {
                 )}
                 {items.map((item) => (
                   <tr key={item.id} className="border-b border-slate-100 last:border-0 align-top">
-                    {/* Photo */}
-                    <td className="px-3 py-2.5">
+                    {/* Photo — pleine hauteur de ligne */}
+                    <td className="p-0" style={{ width: 72 }}>
                       {item.photoUrl ? (
                         <img
                           src={item.photoUrl}
                           alt={item.title}
-                          className="rounded object-cover"
-                          style={{ width: 44, height: 44, flexShrink: 0 }}
+                          className="object-cover"
+                          style={{ width: 72, height: '100%', minHeight: 72, display: 'block' }}
                         />
                       ) : (
                         <div
-                          className="rounded bg-slate-100 flex items-center justify-center"
-                          style={{ width: 44, height: 44 }}
+                          className="bg-slate-100 flex items-center justify-center"
+                          style={{ width: 72, minHeight: 72, height: '100%' }}
                         >
-                          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#CBD5E1" strokeWidth="1.5">
+                          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#CBD5E1" strokeWidth="1.5">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
                           </svg>
                         </div>

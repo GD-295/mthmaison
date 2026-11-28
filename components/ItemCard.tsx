@@ -10,30 +10,33 @@ interface Props {
 
 export default function ItemCard({ item, isAdmin, onToggleInterest }: Props) {
   return (
-    {/* overflow-hidden retiré de l'article — il clippait le bouton absolu sur les rangées 2+ */}
-    <article className="bg-white rounded-lg border border-slate-200">
+    <article className="bg-white rounded-lg border border-slate-200 flex flex-col">
 
-      {/* Titre + famille d'origine */}
-      <div className="px-2 pt-2 pb-1 flex items-start gap-1 min-h-[32px]">
-        <h2 className="text-[10px] font-semibold text-slate-700 leading-tight flex-1 min-w-0 line-clamp-2">
+      {/* Titre + famille — 1 ligne fixe */}
+      <div className="flex items-center gap-1 px-2 py-1.5" style={{ minHeight: 28 }}>
+        <p className="text-[10px] font-semibold text-slate-700 truncate flex-1 min-w-0">
           {item.title}
-        </h2>
+        </p>
         {item.origine && (
-          <span className="shrink-0 text-[8px] font-semibold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded leading-tight text-right max-w-[42%] break-words">
+          <span className="text-[8px] font-medium text-blue-500 shrink-0 truncate" style={{ maxWidth: '42%' }}>
             {item.origine}
           </span>
         )}
       </div>
 
-      {/* Photo + bouton cœur */}
-      <div className="relative" style={{ aspectRatio: '1 / 1' }}>
+      {/* Zone photo : overflow-hidden ICI (pas sur l'article) pour contenir le cœur */}
+      <div
+        className="relative overflow-hidden flex-shrink-0"
+        style={{ aspectRatio: '1 / 1' }}
+      >
         {item.photoUrl ? (
           <a
             href={item.photoUrl}
             target="_blank"
             rel="noreferrer"
-            aria-label="Voir la photo en grand"
-            className="block absolute inset-0"
+            className="absolute inset-0 block"
+            aria-label="Voir la photo"
+            tabIndex={-1}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -45,26 +48,42 @@ export default function ItemCard({ item, isAdmin, onToggleInterest }: Props) {
           </a>
         ) : (
           <div className="absolute inset-0 bg-slate-100 flex items-center justify-center">
-            <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="#CBD5E1" strokeWidth="1.5">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+            <svg width="26" height="26" fill="none" viewBox="0 0 24 24" stroke="#CBD5E1" strokeWidth="1.5">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
             </svg>
           </div>
         )}
 
-        {/* Bouton cœur — toujours au-dessus via z-index */}
+        {/* Cœur — dernier dans le DOM (naturellement au-dessus), z-index confirmé */}
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); onToggleInterest(item.id, item.user_interested) }}
-          className="absolute bottom-1.5 right-1.5 w-8 h-8 rounded-full flex items-center justify-center bg-white/90 shadow-sm active:scale-90"
-          style={{ zIndex: 20, touchAction: 'manipulation', transition: 'transform 0.1s' }}
-          aria-label={item.user_interested ? 'Retirer mon intérêt' : 'Marquer comme intéressé'}
+          aria-label={item.user_interested ? 'Retirer' : 'Je suis intéressé(e)'}
+          style={{
+            position: 'absolute',
+            bottom: 6,
+            right: 6,
+            zIndex: 10,
+            width: 28,
+            height: 28,
+            borderRadius: '50%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: 'rgba(255,255,255,0.92)',
+            boxShadow: '0 1px 4px rgba(0,0,0,0.18)',
+            touchAction: 'manipulation',
+            cursor: 'pointer',
+            border: 'none',
+            padding: 0,
+          }}
         >
           <svg
-            width="14" height="14"
+            width="13" height="13"
             viewBox="0 0 24 24"
             fill={item.user_interested ? '#EF4444' : 'none'}
             stroke={item.user_interested ? '#EF4444' : '#94A3B8'}
-            strokeWidth="2.2"
+            strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           >
@@ -73,33 +92,13 @@ export default function ItemCard({ item, isAdmin, onToggleInterest }: Props) {
         </button>
       </div>
 
-      {/* Description */}
+      {/* Description — 1 ligne max, ne déborde pas */}
       {item.description && (
-        <div className="px-2 py-1.5">
-          <p className="text-[9px] text-slate-500 leading-relaxed line-clamp-2">{item.description}</p>
-        </div>
+        <p className="text-[9px] text-slate-500 truncate px-2 py-1">
+          {item.description}
+        </p>
       )}
 
-      {/* Compteur d'intérêts visible (non admin) */}
-      {!isAdmin && item.interest_count > 0 && (
-        <div className="px-2 pb-1.5">
-          <span className="text-[9px] text-slate-400">
-            {item.interest_count} intéressé{item.interest_count > 1 ? 's' : ''}
-          </span>
-        </div>
-      )}
-
-      {/* Admin : liste des intéressés sous la carte */}
-      {isAdmin && item.interestedUsers.length > 0 && (
-        <div className="px-2 pb-2 border-t border-slate-100 pt-1.5 mt-0.5">
-          <p className="text-[8px] font-semibold text-slate-400 uppercase tracking-wide mb-1">
-            {item.interestedUsers.length} intéressé{item.interestedUsers.length > 1 ? 's' : ''}
-          </p>
-          {item.interestedUsers.map((email, i) => (
-            <p key={i} className="text-[8px] text-blue-600 truncate">{email}</p>
-          ))}
-        </div>
-      )}
     </article>
   )
 }

@@ -10,7 +10,8 @@ interface Props {
 
 export default function ItemCard({ item, isAdmin, onToggleInterest }: Props) {
   return (
-    <article className="bg-white rounded-lg overflow-hidden border border-slate-200">
+    {/* overflow-hidden retiré de l'article — il clippait le bouton absolu sur les rangées 2+ */}
+    <article className="bg-white rounded-lg border border-slate-200">
 
       {/* Titre + famille d'origine */}
       <div className="px-2 pt-2 pb-1 flex items-start gap-1 min-h-[32px]">
@@ -24,47 +25,51 @@ export default function ItemCard({ item, isAdmin, onToggleInterest }: Props) {
         )}
       </div>
 
-      {/* Photo avec overlay statut + cœur */}
-      <div className="relative">
+      {/* Photo + bouton cœur */}
+      <div className="relative" style={{ aspectRatio: '1 / 1' }}>
         {item.photoUrl ? (
-          <a href={item.photoUrl} target="_blank" rel="noreferrer" aria-label="Voir la photo en grand">
-            <div className="overflow-hidden bg-slate-100" style={{ aspectRatio: '1 / 1' }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={item.photoUrl}
-                alt={item.title}
-                className="w-full h-full object-cover"
-                loading="lazy"
-              />
-            </div>
+          <a
+            href={item.photoUrl}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Voir la photo en grand"
+            className="block absolute inset-0"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={item.photoUrl}
+              alt={item.title}
+              className="w-full h-full object-cover"
+              loading="lazy"
+            />
           </a>
         ) : (
-          <div className="bg-slate-100 flex items-center justify-center" style={{ aspectRatio: '1 / 1' }}>
+          <div className="absolute inset-0 bg-slate-100 flex items-center justify-center">
             <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="#CBD5E1" strokeWidth="1.5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
             </svg>
           </div>
         )}
 
-        {/* Bouton cœur — z-10 pour qu'il reste toujours cliquable au-dessus de la photo */}
+        {/* Bouton cœur — toujours au-dessus via z-index */}
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); onToggleInterest(item.id, item.user_interested) }}
-          className="absolute bottom-1.5 right-1.5 z-10 w-8 h-8 rounded-full flex items-center justify-center bg-white/90 shadow-sm transition-transform active:scale-90"
+          className="absolute bottom-1.5 right-1.5 w-8 h-8 rounded-full flex items-center justify-center bg-white/90 shadow-sm active:scale-90"
+          style={{ zIndex: 20, touchAction: 'manipulation', transition: 'transform 0.1s' }}
           aria-label={item.user_interested ? 'Retirer mon intérêt' : 'Marquer comme intéressé'}
-          style={{ touchAction: 'manipulation' }}
         >
-            <svg
-              width="14" height="14"
-              viewBox="0 0 24 24"
-              fill={item.user_interested ? '#EF4444' : 'none'}
-              stroke={item.user_interested ? '#EF4444' : '#94A3B8'}
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-            </svg>
+          <svg
+            width="14" height="14"
+            viewBox="0 0 24 24"
+            fill={item.user_interested ? '#EF4444' : 'none'}
+            stroke={item.user_interested ? '#EF4444' : '#94A3B8'}
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+          </svg>
         </button>
       </div>
 

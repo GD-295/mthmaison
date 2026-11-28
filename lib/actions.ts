@@ -16,7 +16,8 @@ export async function signOut() {
 
 export async function toggleInterest(itemId: string, currentlyInterested: boolean) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { session } } = await supabase.auth.getSession()
+  const user = session?.user
   if (!user) throw new Error('Non authentifié')
 
   if (currentlyInterested) {
@@ -40,7 +41,8 @@ export async function toggleInterest(itemId: string, currentlyInterested: boolea
 
 export async function createItem(formData: FormData) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { session } } = await supabase.auth.getSession()
+  const user = session?.user
   if (!user || user.email !== process.env.ADMIN_EMAIL) throw new Error('Non autorisé')
 
   const adminSupabase = await createAdminClient()
@@ -54,7 +56,7 @@ export async function createItem(formData: FormData) {
   if (photoData && photoData !== 'null' && photoData.startsWith('data:')) {
     const base64 = photoData.split(',')[1]
     const buffer = Buffer.from(base64, 'base64')
-    const filename = `${Date.now()}.jpg`
+    const filename = `${crypto.randomUUID()}.jpg`
 
     const { data: uploadData, error: uploadError } = await adminSupabase.storage
       .from('items-photos')
@@ -80,7 +82,8 @@ export async function createItem(formData: FormData) {
 
 export async function updateItemStatus(itemId: string, status: 'available' | 'chosen') {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { session } } = await supabase.auth.getSession()
+  const user = session?.user
   if (!user || user.email !== process.env.ADMIN_EMAIL) throw new Error('Non autorisé')
 
   const adminSupabase = await createAdminClient()
@@ -92,7 +95,8 @@ export async function updateItemStatus(itemId: string, status: 'available' | 'ch
 
 export async function deleteItem(itemId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { session } } = await supabase.auth.getSession()
+  const user = session?.user
   if (!user || user.email !== process.env.ADMIN_EMAIL) throw new Error('Non autorisé')
 
   const adminSupabase = await createAdminClient()

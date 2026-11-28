@@ -9,7 +9,8 @@ import type { Item } from '@/types'
 
 export default async function AdminPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { session } } = await supabase.auth.getSession()
+  const user = session?.user
 
   if (!user) redirect('/')
   if (user.email !== process.env.ADMIN_EMAIL) redirect('/catalogue')

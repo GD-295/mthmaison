@@ -58,8 +58,9 @@ export default function AdminPanel({ items: initial }: { items: Item[] }) {
         setPhotoData('null')
         formRef.current?.reset()
         setTimeout(() => setMessage(null), 3000)
-      } catch {
-        setMessage({ text: "❌ Erreur lors de l'ajout.", ok: false })
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err)
+        setMessage({ text: `❌ ${msg}`, ok: false })
       }
     })
   }

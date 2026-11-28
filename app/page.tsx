@@ -1,3 +1,5 @@
+export const instant = false
+
 import AuthForm from '@/components/AuthForm'
 
 export default function LoginPage() {

@@ -1,6 +1,6 @@
 export const instant = false // Page dynamique : accès aux cookies Supabase Auth
 
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { signOut } from '@/lib/actions'
 import { redirect } from 'next/navigation'
 import ItemGrid from '@/components/ItemGrid'
@@ -19,14 +19,17 @@ export default async function CataloguePage({
 
   const { origine: selectedOrigine } = await searchParams
 
+  // Client admin pour contourner RLS en lecture
+  const adminSupabase = await createAdminClient()
+
   // Récupère tous les objets avec leurs intérêts associés
-  const { data: rawItems } = await supabase
+  const { data: rawItems } = await adminSupabase
     .from('items')
     .select('*, interests(id, user_id, user_email)')
     .order('created_at', { ascending: false })
 
   // Récupère les intérêts de l'utilisateur connecté
-  const { data: userInterests } = await supabase
+  const { data: userInterests } = await adminSupabase
     .from('interests')
     .select('item_id')
     .eq('user_id', user.id)
@@ -38,7 +41,7 @@ export default async function CataloguePage({
     (rawItems || []).map(async (item) => {
       let photoUrl: string | null = null
       if (item.photo_path) {
-        const { data } = await supabase.storage
+        const { data } = await adminSupabase.storage
           .from('items-photos')
           .createSignedUrl(item.photo_path, 3600)
         photoUrl = data?.signedUrl ?? null

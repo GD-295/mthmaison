@@ -49,30 +49,18 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
   if (!photo) return null
 
   const N = photos.length
-  // Chaque slot = 20 % du conteneur (5 slots × 20 % = 100 %).
+  // Chaque slot = 1/3 du conteneur.
   // translateX (% du strip) pour centrer la photo courante.
-  // Formule : (2 - current) × (100/N)% car le centre est décalé de 2 slots depuis la gauche.
-  const stripTranslateX = `${(2 - current) * (100 / N)}%`
+  const stripTranslateX = `${(1 - current) * (100 / N)}%`
 
-  // Échelle visuelle selon la distance au centre (slot 20 % du conteneur) :
-  //   d=0 : scale 2.5 → 50 % du conteneur  (photo principale)
-  //   d=1 : scale 1.0 → 20 %               (adjacentes)
-  //   d=2 : scale 0.4 → 8 %                (suivantes, peek au bord)
-  //   d≥3 : 0.15 (invisible, prêt pour l'animation)
+  // d=0 : scale 1.95 → ~65 % du conteneur (photo principale)
+  // d=1 : scale 0.52 → ~17 % chaque côté
+  // d≥2 : invisible
   const scaleOf = (idx: number) => {
     const d = Math.abs(idx - current)
-    if (d === 0) return 2.5
-    if (d === 1) return 1.0
-    if (d === 2) return 0.4
-    return 0.15
-  }
-
-  const opacityOf = (idx: number) => {
-    const d = Math.abs(idx - current)
-    if (d === 0) return 1
-    if (d === 1) return 0.65
-    if (d === 2) return 0.35
-    return 0
+    if (d === 0) return 1.95
+    if (d === 1) return 0.52
+    return 0.2
   }
 
   const iconBtn: React.CSSProperties = {
@@ -138,23 +126,22 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        {/* Strip : toutes les photos, chaque slot = 20 % du conteneur */}
+        {/* Strip : toutes les photos, chaque slot = 1/3 du conteneur */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
-            width: `${N * 20}%`,
+            width: `${N * 33.333}%`,
             overflow: 'visible',
             transform: `translateX(${stripTranslateX})`,
             transition: 'transform 320ms cubic-bezier(0.4, 0, 0.2, 1)',
           }}
         >
           {photos.map((p, idx) => {
-            const dist = Math.abs(idx - current)
-            const isCenter = dist === 0
-            const isClickable = dist <= 2
+            const isCenter = idx === current
+            const isAdjacent = Math.abs(idx - current) === 1
             const scale = scaleOf(idx)
-            const opacity = opacityOf(idx)
+            const opacity = isCenter ? 1 : (isAdjacent ? 0.5 : 0)
 
             return (
               <div
@@ -166,17 +153,17 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
                   alignItems: 'center',
                   justifyContent: 'center',
                   position: 'relative',
-                  zIndex: isCenter ? 4 : (dist === 1 ? 3 : dist === 2 ? 2 : 1),
+                  zIndex: isCenter ? 2 : 1,
                   opacity,
                   transform: `scale(${scale})`,
                   transition: 'opacity 320ms, transform 320ms',
-                  cursor: isCenter ? 'zoom-in' : (isClickable ? 'pointer' : 'default'),
-                  pointerEvents: isClickable ? 'auto' : 'none',
+                  cursor: isCenter ? 'zoom-in' : (isAdjacent ? 'pointer' : 'default'),
+                  pointerEvents: isCenter || isAdjacent ? 'auto' : 'none',
                 }}
                 onClick={
                   isCenter
                     ? e => { e.stopPropagation(); if (p.photo_url) window.open(p.photo_url, '_blank') }
-                    : isClickable
+                    : isAdjacent
                       ? e => { e.stopPropagation(); setCurrent(idx) }
                       : undefined
                 }
@@ -187,7 +174,7 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
                     alt={`${title} — photo ${idx + 1}`}
                     style={{
                       maxWidth: '100%',
-                      maxHeight: 'calc((100vh - 230px) / 2.5)',
+                      maxHeight: 'calc((100vh - 230px) / 1.95)',
                       objectFit: 'contain',
                       borderRadius: 8,
                       display: 'block',

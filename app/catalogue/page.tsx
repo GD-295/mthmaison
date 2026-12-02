@@ -38,14 +38,14 @@ export default async function CataloguePage() {
     : { data: [] }
 
   // Générer les URLs signées pour toutes les photos en batch
-  const allPaths = (allPhotos || []).map((p) => p.photo_path)
+  const allPaths = (allPhotos || []).map((p) => p.photo_path).filter((p): p is string => p !== null)
   const signedMap = new Map<string, string>()
   if (allPaths.length > 0) {
     const { data: signedUrls } = await adminSupabase.storage
       .from('items-photos')
       .createSignedUrls(allPaths, 3600)
     ;(signedUrls || []).forEach((s) => {
-      if (s.signedUrl) signedMap.set(s.path, s.signedUrl)
+      if (s.signedUrl && s.path) signedMap.set(s.path, s.signedUrl)
     })
   }
 

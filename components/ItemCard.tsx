@@ -4,11 +4,13 @@ import type { ItemWithInterests } from '@/types'
 
 interface Props {
   item: ItemWithInterests
-  isAdmin: boolean
   onToggleInterest: (id: string, currentlyInterested: boolean) => void
+  onOpenGallery: (item: ItemWithInterests) => void
 }
 
-export default function ItemCard({ item, isAdmin, onToggleInterest }: Props) {
+export default function ItemCard({ item, onToggleInterest, onOpenGallery }: Props) {
+  const hasPhotos = item.photos.length > 0 || item.photoUrl !== null
+
   return (
     <article className="bg-white rounded-lg border border-slate-200 flex flex-col">
 
@@ -24,19 +26,18 @@ export default function ItemCard({ item, isAdmin, onToggleInterest }: Props) {
         )}
       </div>
 
-      {/* Zone photo : overflow-hidden ICI (pas sur l'article) pour contenir le cœur */}
+      {/* Zone photo — overflow:hidden local, cœur contenu dedans */}
       <div
         className="relative overflow-hidden flex-shrink-0"
         style={{ aspectRatio: '1 / 1' }}
       >
         {item.photoUrl ? (
-          <a
-            href={item.photoUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="absolute inset-0 block"
-            aria-label="Voir la photo"
-            tabIndex={-1}
+          <button
+            type="button"
+            onClick={() => onOpenGallery(item)}
+            className="absolute inset-0 w-full h-full block"
+            aria-label={`Voir les photos de ${item.title}`}
+            style={{ padding: 0, border: 'none', background: 'none', cursor: hasPhotos ? 'zoom-in' : 'default' }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -45,7 +46,19 @@ export default function ItemCard({ item, isAdmin, onToggleInterest }: Props) {
               className="w-full h-full object-cover"
               loading="lazy"
             />
-          </a>
+            {/* Badge nombre de photos si > 1 */}
+            {item.photos.length > 1 && (
+              <span
+                className="absolute top-1.5 left-1.5 flex items-center gap-0.5 text-white text-[9px] font-semibold rounded px-1 py-0.5"
+                style={{ background: 'rgba(0,0,0,0.5)', zIndex: 5 }}
+              >
+                <svg width="9" height="9" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 10l2.5 3.01L12 10l3.5 4.5H7z" />
+                </svg>
+                {item.photos.length}
+              </span>
+            )}
+          </button>
         ) : (
           <div className="absolute inset-0 bg-slate-100 flex items-center justify-center">
             <svg width="26" height="26" fill="none" viewBox="0 0 24 24" stroke="#CBD5E1" strokeWidth="1.5">
@@ -54,7 +67,7 @@ export default function ItemCard({ item, isAdmin, onToggleInterest }: Props) {
           </div>
         )}
 
-        {/* Cœur — dernier dans le DOM (naturellement au-dessus), z-index confirmé */}
+        {/* Cœur — dernier dans le DOM, z-index confirmé */}
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); onToggleInterest(item.id, item.user_interested) }}
@@ -92,7 +105,7 @@ export default function ItemCard({ item, isAdmin, onToggleInterest }: Props) {
         </button>
       </div>
 
-      {/* Description — 1 ligne max, ne déborde pas */}
+      {/* Description — 1 ligne max */}
       {item.description && (
         <p className="text-[9px] text-slate-500 truncate px-2 py-1">
           {item.description}

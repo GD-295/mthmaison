@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useTransition } from 'react'
-import { createItem, updateItemStatus, deleteItem } from '@/lib/actions'
+import { createItem, updateItemStatus, deleteItem, addPhotoToItem, deleteItemPhoto, setCoverPhoto, movePhoto } from '@/lib/actions'
 import type { ItemWithInterests } from '@/types'
 
 export default function AdminPanel({ items: initial }: { items: ItemWithInterests[] }) {
@@ -11,6 +11,7 @@ export default function AdminPanel({ items: initial }: { items: ItemWithInterest
   const [isPending, startTransition] = useTransition()
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const addPhotoInputRefs = useRef<Record<string, HTMLInputElement | null>>({})
   const formRef = useRef<HTMLFormElement>(null)
 
   const compressImage = (file: File): Promise<string> =>
@@ -26,8 +27,7 @@ export default function AdminPanel({ items: initial }: { items: ItemWithInterest
             else { width = Math.round((width * MAX) / height); height = MAX }
           }
           const canvas = document.createElement('canvas')
-          canvas.width = width
-          canvas.height = height
+          canvas.width = width; canvas.height = height
           canvas.getContext('2d')!.drawImage(img, 0, 0, width, height)
           resolve(canvas.toDataURL('image/jpeg', 0.8))
         }
@@ -48,18 +48,48 @@ export default function AdminPanel({ items: initial }: { items: ItemWithInterest
     e.preventDefault()
     const fd = new FormData(e.currentTarget)
     fd.set('photo', photoData)
-
     startTransition(async () => {
       const result = await createItem(fd)
       if (result.error) {
         setMessage({ text: result.error, ok: false })
       } else {
         setMessage({ text: 'Objet ajouté avec succès.', ok: true })
-        setPhotoPreview(null)
-        setPhotoData('null')
+        setPhotoPreview(null); setPhotoData('null')
         formRef.current?.reset()
         setTimeout(() => setMessage(null), 4000)
       }
+    })
+  }
+
+  const handleAddPhoto = async (itemId: string, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const compressed = await compressImage(file)
+    startTransition(async () => {
+      const result = await addPhotoToItem(itemId, compressed)
+      if (result.error) alert(result.error)
+    })
+  }
+
+  const handleDeletePhoto = (photoId: string, itemId: string) => {
+    if (!confirm('Supprimer cette photo ?')) return
+    startTransition(async () => {
+      const result = await deleteItemPhoto(photoId, itemId)
+      if (result.error) alert(result.error)
+    })
+  }
+
+  const handleSetCover = (itemId: string, photoId: string) => {
+    startTransition(async () => {
+      const result = await setCoverPhoto(itemId, photoId)
+      if (result.error) alert(result.error)
+    })
+  }
+
+  const handleMove = (photoId: string, itemId: string, direction: 'left' | 'right') => {
+    startTransition(async () => {
+      const result = await movePhoto(photoId, itemId, direction)
+      if (result.error) alert(result.error)
     })
   }
 
@@ -81,14 +111,10 @@ export default function AdminPanel({ items: initial }: { items: ItemWithInterest
       {/* Formulaire d'ajout */}
       <div className="bg-white rounded-xl border border-slate-200 p-5">
         <h2 className="text-base font-semibold text-slate-800 mb-4">Ajouter un objet</h2>
-
         <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
 
-          {/* Photo */}
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-              Photo
-            </label>
+            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Photo</label>
             {photoPreview ? (
               <div className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -97,9 +123,7 @@ export default function AdminPanel({ items: initial }: { items: ItemWithInterest
                   type="button"
                   onClick={() => { setPhotoPreview(null); setPhotoData('null') }}
                   className="absolute top-2 right-2 bg-black/50 hover:bg-black/70 text-white rounded-full w-7 h-7 flex items-center justify-center transition text-sm font-bold"
-                >
-                  ×
-                </button>
+                >×</button>
               </div>
             ) : (
               <button
@@ -114,54 +138,27 @@ export default function AdminPanel({ items: initial }: { items: ItemWithInterest
                 <span className="text-sm text-slate-500">Prendre une photo ou choisir depuis la galerie</span>
               </button>
             )}
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              onChange={handlePhotoChange}
-              className="hidden"
-            />
+            <input ref={fileInputRef} type="file" accept="image/*" capture="environment" onChange={handlePhotoChange} className="hidden" />
           </div>
 
-          {/* Titre */}
           <div>
             <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
               Titre <span className="text-red-400">*</span>
             </label>
-            <input
-              name="title"
-              type="text"
-              required
-              placeholder="Ex : Commode en chêne"
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-            />
+            <input name="title" type="text" required placeholder="Ex : Commode en chêne"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" />
           </div>
 
-          {/* Description */}
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-              Description
-            </label>
-            <textarea
-              name="description"
-              rows={3}
-              placeholder="Bon état, quelques éraflures…"
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none"
-            />
+            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Description</label>
+            <textarea name="description" rows={3} placeholder="Bon état, quelques éraflures…"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none" />
           </div>
 
-          {/* Origine */}
           <div>
-            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-              Famille d'origine
-            </label>
-            <input
-              name="origine"
-              type="text"
-              placeholder="Ex : Mamie Jeanne, Grenier, Cuisine…"
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-            />
+            <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Famille d'origine</label>
+            <input name="origine" type="text" placeholder="Ex : Mamie Jeanne, Grenier, Cuisine…"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" />
           </div>
 
           {message && (
@@ -170,56 +167,165 @@ export default function AdminPanel({ items: initial }: { items: ItemWithInterest
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={isPending}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg text-sm transition active:scale-[0.98] disabled:opacity-50"
-          >
+          <button type="submit" disabled={isPending}
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg text-sm transition active:scale-[0.98] disabled:opacity-50">
             {isPending ? 'Ajout en cours…' : "Ajouter l'objet"}
           </button>
         </form>
       </div>
 
-      {/* Tableau des objets */}
+      {/* Liste des objets */}
       {items.length > 0 && (
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="px-5 py-3 border-b border-slate-100">
-            <h2 className="text-sm font-semibold text-slate-700">
-              Objets publiés — {items.length}
-            </h2>
+            <h2 className="text-sm font-semibold text-slate-700">Objets publiés — {items.length}</h2>
           </div>
 
           <div className="divide-y divide-slate-100">
             {items.map((item) => (
               <div key={item.id}>
 
-                {/* Photo pleine largeur */}
+                {/* ── Photos ── */}
                 <div style={{ margin: 10 }}>
-                  {item.photoUrl ? (
-                    <a href={item.photoUrl} target="_blank" rel="noreferrer" className="block">
+                  {/* Photo principale pleine largeur */}
+                  {item.photoUrl && (
+                    <div className="relative mb-2 rounded-lg overflow-hidden border border-slate-100">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={item.photoUrl}
-                        alt={item.title}
-                        className="w-full object-cover rounded-lg border border-slate-100"
-                        style={{ maxHeight: 300 }}
+                      <img src={item.photoUrl} alt={item.title} className="w-full object-cover" style={{ maxHeight: 280 }} />
+                      <span className="absolute top-2 left-2 text-[9px] font-bold text-white bg-blue-600 px-1.5 py-0.5 rounded">
+                        COUVERTURE
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Bande de toutes les photos avec contrôles */}
+                  {item.photos.length > 0 && (
+                    <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
+                      {item.photos.map((photo, idx) => (
+                        <div
+                          key={photo.id}
+                          className="shrink-0 relative rounded-lg overflow-hidden border"
+                          style={{
+                            width: 80, height: 80,
+                            borderColor: photo.is_cover ? '#3B82F6' : '#E2E8F0',
+                            borderWidth: photo.is_cover ? 2 : 1,
+                          }}
+                        >
+                          {photo.photo_url ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={photo.photo_url} alt={`photo ${idx + 1}`} className="w-full h-full object-cover" />
+                          ) : (
+                            <div className="w-full h-full bg-slate-100" />
+                          )}
+
+                          {/* Overlay contrôles */}
+                          <div className="absolute inset-0 flex flex-col justify-between p-1" style={{ background: 'rgba(0,0,0,0.35)' }}>
+                            {/* Ligne haute : couverture */}
+                            <div className="flex justify-center">
+                              {photo.is_cover ? (
+                                <span className="text-[8px] font-bold text-white bg-blue-500 px-1 rounded leading-tight">★</span>
+                              ) : (
+                                <button
+                                  onClick={() => handleSetCover(item.id, photo.id)}
+                                  disabled={isPending}
+                                  className="text-[8px] font-bold text-white/70 hover:text-white bg-black/30 hover:bg-blue-500 px-1 rounded leading-tight transition"
+                                  title="Définir comme couverture"
+                                >★</button>
+                              )}
+                            </div>
+
+                            {/* Ligne basse : déplacer + supprimer */}
+                            <div className="flex items-center justify-between">
+                              <div className="flex gap-0.5">
+                                <button
+                                  onClick={() => handleMove(photo.id, item.id, 'left')}
+                                  disabled={isPending || idx === 0}
+                                  className="text-white/70 hover:text-white disabled:opacity-30 transition"
+                                  title="Déplacer à gauche"
+                                  style={{ touchAction: 'manipulation' }}
+                                >
+                                  <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                                    <polyline points="15 18 9 12 15 6" />
+                                  </svg>
+                                </button>
+                                <button
+                                  onClick={() => handleMove(photo.id, item.id, 'right')}
+                                  disabled={isPending || idx === item.photos.length - 1}
+                                  className="text-white/70 hover:text-white disabled:opacity-30 transition"
+                                  title="Déplacer à droite"
+                                  style={{ touchAction: 'manipulation' }}
+                                >
+                                  <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                                    <polyline points="9 18 15 12 9 6" />
+                                  </svg>
+                                </button>
+                              </div>
+                              <button
+                                onClick={() => handleDeletePhoto(photo.id, item.id)}
+                                disabled={isPending}
+                                className="text-white/60 hover:text-red-400 transition"
+                                title="Supprimer la photo"
+                                style={{ touchAction: 'manipulation' }}
+                              >
+                                <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                  <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+
+                      {/* Bouton ajouter une photo */}
+                      <button
+                        type="button"
+                        onClick={() => addPhotoInputRefs.current[item.id]?.click()}
+                        disabled={isPending}
+                        className="shrink-0 w-20 h-20 rounded-lg border-2 border-dashed border-slate-200 hover:border-blue-400 hover:bg-blue-50 flex flex-col items-center justify-center transition text-slate-400 hover:text-blue-500"
+                        title="Ajouter une photo"
+                      >
+                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                          <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        <span className="text-[9px] mt-0.5 font-medium">Photo</span>
+                      </button>
+                      <input
+                        ref={(el) => { addPhotoInputRefs.current[item.id] = el }}
+                        type="file" accept="image/*" capture="environment" className="hidden"
+                        onChange={(e) => handleAddPhoto(item.id, e)}
                       />
-                    </a>
-                  ) : (
-                    <div className="w-full bg-slate-100 rounded-lg flex items-center justify-center border border-slate-200" style={{ height: 120 }}>
-                      <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="#CBD5E1" strokeWidth="1.5">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
-                      </svg>
+                    </div>
+                  )}
+
+                  {/* Si aucune photo du tout */}
+                  {item.photos.length === 0 && (
+                    <div className="flex items-center gap-2">
+                      <div className="w-16 h-16 bg-slate-100 rounded-lg flex items-center justify-center border border-slate-200 shrink-0">
+                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#CBD5E1" strokeWidth="1.5">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909" />
+                        </svg>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => addPhotoInputRefs.current[item.id]?.click()}
+                        disabled={isPending}
+                        className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                      >
+                        + Ajouter une photo
+                      </button>
+                      <input
+                        ref={(el) => { addPhotoInputRefs.current[item.id] = el }}
+                        type="file" accept="image/*" capture="environment" className="hidden"
+                        onChange={(e) => handleAddPhoto(item.id, e)}
+                      />
                     </div>
                   )}
                 </div>
 
-                {/* Infos + actions */}
+                {/* ── Infos + actions ── */}
                 <div className="px-3 pb-3">
                   <div className="flex items-start justify-between gap-2 mb-1">
-                    <p className="text-sm font-semibold text-slate-800 leading-tight">
-                      {item.title}
-                    </p>
+                    <p className="text-sm font-semibold text-slate-800 leading-tight">{item.title}</p>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         onClick={() => handleStatusToggle(item.id, item.status)}
@@ -247,11 +353,7 @@ export default function AdminPanel({ items: initial }: { items: ItemWithInterest
                       </button>
                     </div>
                   </div>
-
-                  {item.origine && (
-                    <p className="text-xs text-blue-600 mb-1">{item.origine}</p>
-                  )}
-
+                  {item.origine && <p className="text-xs text-blue-600 mb-1">{item.origine}</p>}
                   {item.interest_count > 0 ? (
                     <div>
                       <p className="text-xs font-semibold text-slate-500 mb-0.5">

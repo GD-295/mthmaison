@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import ItemCard from './ItemCard'
+import PhotoGallery from './PhotoGallery'
 import { toggleInterest } from '@/lib/actions'
 import type { ItemWithInterests } from '@/types'
 
@@ -12,6 +13,7 @@ interface Props {
 
 export default function ItemGrid({ items: initial, isAdmin }: Props) {
   const [items, setItems] = useState(initial)
+  const [galleryItem, setGalleryItem] = useState<ItemWithInterests | null>(null)
   const [, startTransition] = useTransition()
 
   const handleToggle = (itemId: string, currentlyInterested: boolean) => {
@@ -28,7 +30,6 @@ export default function ItemGrid({ items: initial, isAdmin }: Props) {
             }
       )
     )
-
     startTransition(async () => {
       await toggleInterest(itemId, currentlyInterested)
     })
@@ -46,21 +47,32 @@ export default function ItemGrid({ items: initial, isAdmin }: Props) {
   }
 
   return (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(3, 1fr)',
-        gap: '5px',
-      }}
-    >
-      {items.map((item) => (
-        <ItemCard
-          key={item.id}
-          item={item}
-          isAdmin={isAdmin}
-          onToggleInterest={handleToggle}
+    <>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, 1fr)',
+          gap: '5px',
+        }}
+      >
+        {items.map((item) => (
+          <ItemCard
+            key={item.id}
+            item={item}
+            onToggleInterest={handleToggle}
+            onOpenGallery={setGalleryItem}
+          />
+        ))}
+      </div>
+
+      {galleryItem && galleryItem.photos.length > 0 && (
+        <PhotoGallery
+          photos={galleryItem.photos}
+          title={galleryItem.title}
+          initialIndex={0}
+          onClose={() => setGalleryItem(null)}
         />
-      ))}
-    </div>
+      )}
+    </>
   )
 }

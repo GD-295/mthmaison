@@ -10,11 +10,21 @@ export interface Item {
   created_at: string
 }
 
+export interface ItemPhoto {
+  id: string
+  item_id: string
+  photo_path: string
+  photo_url: string | null
+  position: number
+  is_cover: boolean
+}
+
 export interface ItemWithInterests extends Item {
-  photoUrl: string | null
+  photoUrl: string | null       // URL signée de la photo de couverture
   interest_count: number
   user_interested: boolean
   interestedUsers: string[]
+  photos: ItemPhoto[]           // toutes les photos avec URL signées
 }
 
 export interface Interest {

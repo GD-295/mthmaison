@@ -53,6 +53,28 @@ CREATE POLICY "interests_delete_own"
   TO authenticated
   USING (auth.uid() = user_id);
 
+-- ── Table multi-photos ───────────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS public.item_photos (
+  id          UUID        DEFAULT gen_random_uuid() PRIMARY KEY,
+  item_id     UUID        NOT NULL REFERENCES public.items(id) ON DELETE CASCADE,
+  photo_path  TEXT        NOT NULL,
+  position    INTEGER     NOT NULL DEFAULT 0,
+  is_cover    BOOLEAN     NOT NULL DEFAULT false,
+  created_at  TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.item_photos ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "item_photos_select_authenticated"
+  ON public.item_photos FOR SELECT
+  TO authenticated USING (true);
+
+-- ── Migration : photos existantes → item_photos ───────────────────
+-- À exécuter UNE SEULE FOIS après création de la table
+-- INSERT INTO public.item_photos (item_id, photo_path, position, is_cover)
+-- SELECT id, photo_path, 0, true FROM public.items WHERE photo_path IS NOT NULL;
+
 -- ── Storage ───────────────────────────────────────────────────────
 
 -- Bucket privé pour les photos (accès via URL signées uniquement)

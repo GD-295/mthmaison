@@ -1,11 +1,11 @@
-export const instant = false // Page dynamique : accès aux cookies Supabase Auth
+export const instant = false
 
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { signOut } from '@/lib/actions'
 import { redirect } from 'next/navigation'
 import ItemGrid from '@/components/ItemGrid'
 import Link from 'next/link'
-import type { ItemWithInterests } from '@/types'
+import type { ItemWithInterests, ItemPhoto } from '@/types'
 
 export default async function CataloguePage() {
   const supabase = await createClient()
@@ -27,26 +27,57 @@ export default async function CataloguePage() {
 
   const userInterestIds = new Set((userInterests || []).map((i) => i.item_id))
 
-  const items: ItemWithInterests[] = await Promise.all(
-    (rawItems || []).map(async (item) => {
-      let photoUrl: string | null = null
-      if (item.photo_path) {
-        const { data } = await adminSupabase.storage
-          .from('items-photos')
-          .createSignedUrl(item.photo_path, 3600)
-        photoUrl = data?.signedUrl ?? null
-      }
-      return {
-        ...item,
-        photoUrl,
-        interest_count: item.interests?.length ?? 0,
-        user_interested: userInterestIds.has(item.id),
-        interestedUsers: (item.interests || [])
-          .map((i: { user_email: string | null }) => i.user_email)
-          .filter(Boolean) as string[],
-      }
+  // Récupérer toutes les photos de tous les objets en une seule requête
+  const itemIds = (rawItems || []).map((i) => i.id)
+  const { data: allPhotos } = itemIds.length > 0
+    ? await adminSupabase
+        .from('item_photos')
+        .select('id, item_id, photo_path, position, is_cover')
+        .in('item_id', itemIds)
+        .order('position', { ascending: true })
+    : { data: [] }
+
+  // Générer les URLs signées pour toutes les photos en batch
+  const allPaths = (allPhotos || []).map((p) => p.photo_path)
+  const signedMap = new Map<string, string>()
+  if (allPaths.length > 0) {
+    const { data: signedUrls } = await adminSupabase.storage
+      .from('items-photos')
+      .createSignedUrls(allPaths, 3600)
+    ;(signedUrls || []).forEach((s) => {
+      if (s.signedUrl) signedMap.set(s.path, s.signedUrl)
     })
-  )
+  }
+
+  // Grouper les photos par item_id
+  const photosByItem = new Map<string, ItemPhoto[]>()
+  ;(allPhotos || []).forEach((p) => {
+    const list = photosByItem.get(p.item_id) || []
+    list.push({ ...p, photo_url: signedMap.get(p.photo_path) ?? null })
+    photosByItem.set(p.item_id, list)
+  })
+
+  const items: ItemWithInterests[] = (rawItems || []).map((item) => {
+    const photos = photosByItem.get(item.id) || []
+    const cover = photos.find((p) => p.is_cover) ?? photos[0] ?? null
+
+    // Fallback: photo_path dans items si pas encore migré
+    let photoUrl: string | null = cover?.photo_url ?? null
+    if (!photoUrl && item.photo_path) {
+      photoUrl = signedMap.get(item.photo_path) ?? null
+    }
+
+    return {
+      ...item,
+      photoUrl,
+      photos,
+      interest_count: item.interests?.length ?? 0,
+      user_interested: userInterestIds.has(item.id),
+      interestedUsers: (item.interests || [])
+        .map((i: { user_email: string | null }) => i.user_email)
+        .filter(Boolean) as string[],
+    }
+  })
 
   const isAdmin = user.email === process.env.ADMIN_EMAIL
 
@@ -81,13 +112,12 @@ export default async function CataloguePage() {
         </div>
       </header>
 
-
-      {/* Grille 3 colonnes, padding 20px */}
+      {/* Grille 3 colonnes */}
       <div className="max-w-2xl mx-auto" style={{ padding: '12px 20px 32px' }}>
         <ItemGrid items={items} isAdmin={isAdmin} />
       </div>
 
-      {/* Tableau récapitulatif admin — tous les objets × intéressés */}
+      {/* Tableau récapitulatif admin */}
       {isAdmin && (
         <div className="max-w-2xl mx-auto px-5 pb-10">
           <h2 className="text-sm font-bold text-slate-700 mb-3">
@@ -121,7 +151,6 @@ export default async function CataloguePage() {
                 )}
                 {items.map((item) => (
                   <tr key={item.id} className="border-b border-slate-100 last:border-0 align-top">
-                    {/* Photo — pleine hauteur de ligne */}
                     <td className="p-0" style={{ width: 72 }}>
                       {item.photoUrl ? (
                         <img
@@ -131,43 +160,28 @@ export default async function CataloguePage() {
                           style={{ width: 72, height: '100%', minHeight: 72, display: 'block' }}
                         />
                       ) : (
-                        <div
-                          className="bg-slate-100 flex items-center justify-center"
-                          style={{ width: 72, minHeight: 72, height: '100%' }}
-                        >
+                        <div className="bg-slate-100 flex items-center justify-center" style={{ width: 72, minHeight: 72, height: '100%' }}>
                           <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#CBD5E1" strokeWidth="1.5">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
                           </svg>
                         </div>
                       )}
                     </td>
-                    {/* Titre + famille */}
                     <td className="px-3 py-2.5">
                       <p className="font-semibold text-slate-800 leading-snug">{item.title}</p>
-                      {item.origine && (
-                        <p className="text-xs text-blue-500 mt-0.5">{item.origine}</p>
-                      )}
+                      {item.origine && <p className="text-xs text-blue-500 mt-0.5">{item.origine}</p>}
                     </td>
-                    {/* Nombre */}
                     <td className="px-3 py-2.5 text-center">
-                      <span
-                        className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full ${
-                          item.interest_count > 0
-                            ? 'bg-blue-100 text-blue-700'
-                            : 'bg-slate-100 text-slate-400'
-                        }`}
-                      >
+                      <span className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full ${item.interest_count > 0 ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-400'}`}>
                         {item.interest_count}
                       </span>
                     </td>
-                    {/* Emails */}
                     <td className="px-3 py-2.5">
                       {item.interestedUsers.length > 0 ? (
                         <ul className="space-y-0.5">
                           {item.interestedUsers.map((email, i) => (
                             <li key={i} className="text-xs text-slate-600 flex items-center gap-1">
-                              <span className="text-blue-400 shrink-0">•</span>
-                              {email}
+                              <span className="text-blue-400 shrink-0">•</span>{email}
                             </li>
                           ))}
                         </ul>

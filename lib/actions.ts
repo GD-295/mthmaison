@@ -71,21 +71,16 @@ export async function createItem(formData: FormData): Promise<{ error: string | 
     const origine = formData.get('origine') as string
     const photoData = formData.get('photo') as string
 
-    let photo_path: string | null = null
-    if (photoData && photoData !== 'null' && photoData.startsWith('data:')) {
-      photo_path = await uploadPhoto(photoData)
-    }
-
     const { data: item, error } = await adminSupabase
       .from('items')
-      .insert({ title, description: description || null, origine: origine || null, photo_path })
+      .insert({ title, description: description || null, origine: origine || null })
       .select()
       .single()
 
     if (error) return { error: `DB insert: ${error.message}` }
 
-    // Insérer dans item_photos si une photo a été uploadée
-    if (photo_path && item) {
+    if (photoData && photoData !== 'null' && photoData.startsWith('data:') && item) {
+      const photo_path = await uploadPhoto(photoData)
       await adminSupabase.from('item_photos').insert({
         item_id: item.id,
         photo_path,
@@ -128,11 +123,6 @@ export async function addPhotoToItem(itemId: string, photoData: string): Promise
       is_cover: isFirstPhoto,
     })
 
-    // Si première photo, mettre à jour items.photo_path
-    if (isFirstPhoto) {
-      await adminSupabase.from('items').update({ photo_path }).eq('id', itemId)
-    }
-
     revalidatePath('/catalogue')
     revalidatePath('/admin')
     return { error: null }
@@ -171,9 +161,6 @@ export async function deleteItemPhoto(photoId: string, itemId: string): Promise<
 
       if (remaining && remaining.length > 0) {
         await adminSupabase.from('item_photos').update({ is_cover: true }).eq('id', remaining[0].id)
-        await adminSupabase.from('items').update({ photo_path: remaining[0].photo_path }).eq('id', itemId)
-      } else {
-        await adminSupabase.from('items').update({ photo_path: null }).eq('id', itemId)
       }
     }
 
@@ -198,12 +185,8 @@ export async function setCoverPhoto(itemId: string, photoId: string): Promise<{ 
 
     if (!photo) return { error: 'Photo introuvable' }
 
-    // Réinitialiser is_cover pour toutes les photos de l'item
     await adminSupabase.from('item_photos').update({ is_cover: false }).eq('item_id', itemId)
-    // Marquer la photo choisie comme couverture
     await adminSupabase.from('item_photos').update({ is_cover: true }).eq('id', photoId)
-    // Synchroniser items.photo_path
-    await adminSupabase.from('items').update({ photo_path: photo.photo_path }).eq('id', itemId)
 
     revalidatePath('/catalogue')
     revalidatePath('/admin')
@@ -265,15 +248,8 @@ export async function deleteItem(itemId: string) {
     .select('photo_path')
     .eq('item_id', itemId)
 
-  // Supprimer les photos du storage
   if (photos && photos.length > 0) {
     await adminSupabase.storage.from('items-photos').remove(photos.map((p) => p.photo_path))
-  } else {
-    // Fallback: photo_path dans items
-    const { data: item } = await adminSupabase.from('items').select('photo_path').eq('id', itemId).single()
-    if (item?.photo_path) {
-      await adminSupabase.storage.from('items-photos').remove([item.photo_path])
-    }
   }
 
   await adminSupabase.from('items').delete().eq('id', itemId)

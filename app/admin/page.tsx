@@ -31,9 +31,7 @@ export default async function AdminPage() {
         .order('position', { ascending: true })
     : { data: [] }
 
-  const photoPaths = (allPhotos || []).map((p) => p.photo_path).filter((p): p is string => !!p)
-  const coverPaths = (rawItems || []).map((i) => i.photo_path).filter((p): p is string => !!p)
-  const allPaths = [...new Set([...photoPaths, ...coverPaths])]
+  const allPaths = (allPhotos || []).map((p) => p.photo_path).filter((p): p is string => !!p)
   const signedMap = new Map<string, string>()
   if (allPaths.length > 0) {
     const { data: signedUrls } = await adminSupabase.storage
@@ -54,13 +52,10 @@ export default async function AdminPage() {
   const items: ItemWithInterests[] = (rawItems || []).map((item) => {
     const photos = photosByItem.get(item.id) || []
     const cover = photos.find((p) => p.is_cover) ?? photos[0] ?? null
-    let photoUrl: string | null = cover?.photo_url ?? null
-    if (!photoUrl && item.photo_path) photoUrl = signedMap.get(item.photo_path) ?? null
-
     const interests = item.interests || []
     return {
       ...item,
-      photoUrl,
+      photoUrl: cover?.photo_url ?? null,
       photos,
       interest_count: interests.length,
       user_interested: false,

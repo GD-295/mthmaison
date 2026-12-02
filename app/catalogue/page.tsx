@@ -37,11 +37,7 @@ export default async function CataloguePage() {
         .order('position', { ascending: true })
     : { data: [] }
 
-  // Générer les URLs signées pour toutes les photos en batch
-  // Inclut les chemins de item_photos + items.photo_path (fallback si migration pas encore faite)
-  const photoPaths = (allPhotos || []).map((p) => p.photo_path).filter((p): p is string => !!p)
-  const coverPaths = (rawItems || []).map((i) => i.photo_path).filter((p): p is string => !!p)
-  const allPaths = [...new Set([...photoPaths, ...coverPaths])]
+  const allPaths = (allPhotos || []).map((p) => p.photo_path).filter((p): p is string => !!p)
   const signedMap = new Map<string, string>()
   if (allPaths.length > 0) {
     const { data: signedUrls } = await adminSupabase.storage
@@ -64,15 +60,9 @@ export default async function CataloguePage() {
     const photos = photosByItem.get(item.id) || []
     const cover = photos.find((p) => p.is_cover) ?? photos[0] ?? null
 
-    // Fallback: photo_path dans items si pas encore migré
-    let photoUrl: string | null = cover?.photo_url ?? null
-    if (!photoUrl && item.photo_path) {
-      photoUrl = signedMap.get(item.photo_path) ?? null
-    }
-
     return {
       ...item,
-      photoUrl,
+      photoUrl: cover?.photo_url ?? null,
       photos,
       interest_count: item.interests?.length ?? 0,
       user_interested: userInterestIds.has(item.id),

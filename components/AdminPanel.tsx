@@ -191,30 +191,33 @@ export default function AdminPanel({ items: initial }: { items: ItemWithInterest
 
           <div className="divide-y divide-slate-100">
             {items.map((item) => (
-              <div key={item.id} className="flex gap-3 p-3 items-start">
+              <div key={item.id}>
 
-                {/* Photo miniature */}
-                {item.photoUrl ? (
-                  <a href={item.photoUrl} target="_blank" rel="noreferrer" className="shrink-0">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.photoUrl}
-                      alt={item.title}
-                      className="w-14 h-14 object-cover rounded-lg border border-slate-200"
-                    />
-                  </a>
-                ) : (
-                  <div className="shrink-0 w-14 h-14 bg-slate-100 rounded-lg flex items-center justify-center border border-slate-200">
-                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#CBD5E1" strokeWidth="1.5">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909" />
-                    </svg>
-                  </div>
-                )}
+                {/* Photo pleine largeur */}
+                <div style={{ margin: 10 }}>
+                  {item.photoUrl ? (
+                    <a href={item.photoUrl} target="_blank" rel="noreferrer" className="block">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={item.photoUrl}
+                        alt={item.title}
+                        className="w-full object-cover rounded-lg border border-slate-100"
+                        style={{ maxHeight: 300 }}
+                      />
+                    </a>
+                  ) : (
+                    <div className="w-full bg-slate-100 rounded-lg flex items-center justify-center border border-slate-200" style={{ height: 120 }}>
+                      <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="#CBD5E1" strokeWidth="1.5">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
+                      </svg>
+                    </div>
+                  )}
+                </div>
 
-                {/* Infos */}
-                <div className="flex-1 min-w-0">
+                {/* Infos + actions */}
+                <div className="px-3 pb-3">
                   <div className="flex items-start justify-between gap-2 mb-1">
-                    <p className="text-sm font-semibold text-slate-800 leading-tight truncate">
+                    <p className="text-sm font-semibold text-slate-800 leading-tight">
                       {item.title}
                     </p>
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -249,7 +252,6 @@ export default function AdminPanel({ items: initial }: { items: ItemWithInterest
                     <p className="text-xs text-blue-600 mb-1">{item.origine}</p>
                   )}
 
-                  {/* Intéressés */}
                   {item.interest_count > 0 ? (
                     <div>
                       <p className="text-xs font-semibold text-slate-500 mb-0.5">
@@ -265,6 +267,7 @@ export default function AdminPanel({ items: initial }: { items: ItemWithInterest
                     <p className="text-xs text-slate-300">Aucun intérêt</p>
                   )}
                 </div>
+
               </div>
             ))}
           </div>

@@ -38,8 +38,14 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
 
   return createPortal(
     <div
-      className="fixed inset-0 flex flex-col"
-      style={{ zIndex: 1000, background: 'rgba(0,0,0,0.95)' }}
+      style={{
+        position: 'fixed',
+        top: 0, right: 0, bottom: 0, left: 0,
+        zIndex: 9999,
+        display: 'flex',
+        flexDirection: 'column',
+        background: 'rgba(0,0,0,0.95)',
+      }}
       onClick={onClose}
     >
       {/* Barre haute */}

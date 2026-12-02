@@ -41,7 +41,6 @@ export default function ItemGrid({ items: initial }: Props) {
   }
 
   const handleOpenGallery = (item: ItemWithInterests) => {
-    console.log('openGallery', item.id, 'photos:', item.photos.length, 'photoUrl:', item.photoUrl)
     if (item.photos.length > 0) {
       setGallery({ title: item.title, photos: item.photos })
       return

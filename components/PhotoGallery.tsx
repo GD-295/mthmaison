@@ -76,7 +76,6 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
         position: 'fixed', top: 0, right: 0, bottom: 0, left: 0,
         zIndex: 9999, background: 'rgba(0,0,0,0.92)',
         display: 'flex', flexDirection: 'column',
-        touchAction: 'none',   // empêche le pinch-zoom iOS dans la galerie
       }}
       onClick={onClose}
     >
@@ -121,7 +120,7 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
 
       {/* ── Carrousel ── */}
       <div
-        style={{ flex: 1, overflow: 'hidden', position: 'relative', display: 'flex', alignItems: 'center', minHeight: 0, touchAction: 'pan-y' }}
+        style={{ flex: 1, overflow: 'hidden', position: 'relative', display: 'flex', alignItems: 'center', minHeight: 0 }}
         onClick={e => e.stopPropagation()}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}

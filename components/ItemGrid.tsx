@@ -73,7 +73,7 @@ export default function ItemGrid({ items: initial }: Props) {
 
   return (
     <>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '5px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '8px' }}>
         {items.map((item) => (
           <ItemCard
             key={item.id}

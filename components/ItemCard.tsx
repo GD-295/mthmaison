@@ -16,7 +16,8 @@ export default function ItemCard({ item, onToggleInterest, onOpenGallery }: Prop
 
       {/* Titre + famille */}
       <div className="px-2 pt-2 pb-1.5">
-        <p className="text-[13px] font-bold text-slate-800 leading-tight" style={{
+        <p className="font-bold text-slate-800 leading-tight" style={{
+          fontSize: 'clamp(13px, 4vw, 15px)',
           display: '-webkit-box',
           WebkitLineClamp: 2,
           WebkitBoxOrient: 'vertical',
@@ -25,7 +26,7 @@ export default function ItemCard({ item, onToggleInterest, onOpenGallery }: Prop
           {item.title}
         </p>
         {item.origine && (
-          <p className="text-[10px] font-medium text-blue-500 truncate mt-0.5">
+          <p className="font-medium text-blue-500 truncate mt-0.5" style={{ fontSize: 'clamp(10px, 2.8vw, 12px)' }}>
             {item.origine}
           </p>
         )}
@@ -112,7 +113,7 @@ export default function ItemCard({ item, onToggleInterest, onOpenGallery }: Prop
 
       {/* Description — 1 ligne max */}
       {item.description && (
-        <p className="text-[11px] text-slate-500 truncate px-2 pb-2">
+        <p className="text-slate-500 truncate px-2 pb-2" style={{ fontSize: 'clamp(11px, 3.2vw, 13px)' }}>
           {item.description}
         </p>
       )}

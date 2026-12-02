@@ -81,20 +81,21 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
     >
       {/* ── Barre haute ── */}
       <div
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', flexShrink: 0, gap: 8 }}
+        style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', padding: '14px 14px 12px', flexShrink: 0, gap: 10 }}
         onClick={e => e.stopPropagation()}
       >
         <div style={{ minWidth: 0, flex: 1 }}>
           <p style={{
-            color: 'white', fontWeight: 600,
-            fontSize: 'clamp(13px, 4vw, 16px)',
-            margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-            lineHeight: 1.3,
+            color: 'white', fontWeight: 700,
+            fontSize: 'clamp(28px, 8vw, 36px)',
+            margin: 0,
+            lineHeight: 1.15,
+            letterSpacing: '-0.01em',
           }}>
             {title}
           </p>
           {N > 1 && (
-            <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 'clamp(11px, 3vw, 13px)', margin: '2px 0 0' }}>
+            <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: 'clamp(16px, 4.5vw, 20px)', margin: '4px 0 0', fontWeight: 500 }}>
               {current + 1} / {N}
             </p>
           )}
@@ -107,6 +108,7 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
             background: 'rgba(255,255,255,0.18)',
             borderRadius: '50%',
             flexShrink: 0,
+            marginTop: 4,
           }}
         >
           <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">

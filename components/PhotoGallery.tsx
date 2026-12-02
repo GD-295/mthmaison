@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import type { ItemPhoto } from '@/types'
 
@@ -16,6 +16,19 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
 
   const prev = useCallback(() => setCurrent(c => Math.max(0, c - 1)), [])
   const next = useCallback(() => setCurrent(c => Math.min(photos.length - 1, c + 1)), [photos.length])
+
+  // Swipe tactile
+  const touchStartX = useRef<number | null>(null)
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX
+  }, [])
+  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
+    if (touchStartX.current === null) return
+    const delta = e.changedTouches[0].clientX - touchStartX.current
+    if (delta > 50) prev()
+    else if (delta < -50) next()
+    touchStartX.current = null
+  }, [prev, next])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -51,7 +64,7 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
 
   const iconBtn: React.CSSProperties = {
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    width: 36, height: 36, borderRadius: 8,
+    width: 44, height: 44, borderRadius: 10,
     background: 'rgba(255,255,255,0.15)',
     border: '1px solid rgba(255,255,255,0.25)',
     color: 'white', cursor: 'pointer', flexShrink: 0,
@@ -68,32 +81,46 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
     >
       {/* ── Barre haute ── */}
       <div
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', flexShrink: 0 }}
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', flexShrink: 0, gap: 8 }}
         onClick={e => e.stopPropagation()}
       >
-        <div style={{ minWidth: 0, marginRight: 12 }}>
-          <p style={{ color: 'white', fontWeight: 600, fontSize: 14, margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <p style={{
+            color: 'white', fontWeight: 600,
+            fontSize: 'clamp(13px, 4vw, 16px)',
+            margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+            lineHeight: 1.3,
+          }}>
             {title}
           </p>
           {N > 1 && (
-            <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12, margin: '2px 0 0' }}>
+            <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 'clamp(11px, 3vw, 13px)', margin: '2px 0 0' }}>
               {current + 1} / {N}
             </p>
           )}
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button onClick={onClose} style={{ ...iconBtn, border: 'none' }} aria-label="Fermer">
-            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-              <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-        </div>
+        <button
+          onClick={onClose}
+          aria-label="Fermer"
+          style={{
+            ...iconBtn, border: 'none',
+            background: 'rgba(255,255,255,0.18)',
+            borderRadius: '50%',
+            flexShrink: 0,
+          }}
+        >
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
       </div>
 
       {/* ── Carrousel ── */}
       <div
         style={{ flex: 1, overflow: 'hidden', position: 'relative', display: 'flex', alignItems: 'center', minHeight: 0 }}
         onClick={e => e.stopPropagation()}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
       >
         {/* Strip : toutes les photos, chaque slot = 1/3 du conteneur */}
         <div
@@ -167,10 +194,10 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
             aria-label="Photo précédente"
             style={{
               position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)',
-              zIndex: 10, ...iconBtn, borderRadius: '50%', width: 34, height: 34,
+              zIndex: 10, ...iconBtn, borderRadius: '50%',
             }}
           >
-            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
               <polyline points="15 18 9 12 15 6" />
             </svg>
           </button>
@@ -183,10 +210,10 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
             aria-label="Photo suivante"
             style={{
               position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)',
-              zIndex: 10, ...iconBtn, borderRadius: '50%', width: 34, height: 34,
+              zIndex: 10, ...iconBtn, borderRadius: '50%',
             }}
           >
-            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
               <polyline points="9 18 15 12 9 6" />
             </svg>
           </button>

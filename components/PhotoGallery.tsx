@@ -64,7 +64,7 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
 
   const iconBtn: React.CSSProperties = {
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    width: 44, height: 44, borderRadius: 10,
+    width: 56, height: 56, borderRadius: 14,
     background: 'rgba(255,255,255,0.15)',
     border: '1px solid rgba(255,255,255,0.25)',
     color: 'white', cursor: 'pointer', flexShrink: 0,
@@ -76,26 +76,27 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
         position: 'fixed', top: 0, right: 0, bottom: 0, left: 0,
         zIndex: 9999, background: 'rgba(0,0,0,0.92)',
         display: 'flex', flexDirection: 'column',
+        touchAction: 'none',   // empêche le pinch-zoom iOS dans la galerie
       }}
       onClick={onClose}
     >
       {/* ── Barre haute ── */}
       <div
-        style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', padding: '14px 14px 12px', flexShrink: 0, gap: 10 }}
+        style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', padding: '16px 14px 12px', flexShrink: 0, gap: 12 }}
         onClick={e => e.stopPropagation()}
       >
         <div style={{ minWidth: 0, flex: 1 }}>
           <p style={{
-            color: 'white', fontWeight: 700,
-            fontSize: 'clamp(28px, 8vw, 36px)',
+            color: 'white', fontWeight: 800,
+            fontSize: 'clamp(36px, 9vw, 48px)',
             margin: 0,
-            lineHeight: 1.15,
-            letterSpacing: '-0.01em',
+            lineHeight: 1.1,
+            letterSpacing: '-0.02em',
           }}>
             {title}
           </p>
           {N > 1 && (
-            <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: 'clamp(16px, 4.5vw, 20px)', margin: '4px 0 0', fontWeight: 500 }}>
+            <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: 'clamp(18px, 5vw, 24px)', margin: '5px 0 0', fontWeight: 500 }}>
               {current + 1} / {N}
             </p>
           )}
@@ -104,14 +105,15 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
           onClick={onClose}
           aria-label="Fermer"
           style={{
-            ...iconBtn, border: 'none',
-            background: 'rgba(255,255,255,0.18)',
+            ...iconBtn,
+            border: 'none',
+            background: 'rgba(255,255,255,0.22)',
             borderRadius: '50%',
             flexShrink: 0,
             marginTop: 4,
           }}
         >
-          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+          <svg width="26" height="26" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
             <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         </button>
@@ -119,7 +121,7 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
 
       {/* ── Carrousel ── */}
       <div
-        style={{ flex: 1, overflow: 'hidden', position: 'relative', display: 'flex', alignItems: 'center', minHeight: 0 }}
+        style={{ flex: 1, overflow: 'hidden', position: 'relative', display: 'flex', alignItems: 'center', minHeight: 0, touchAction: 'pan-y' }}
         onClick={e => e.stopPropagation()}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
@@ -199,7 +201,7 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
               zIndex: 10, ...iconBtn, borderRadius: '50%',
             }}
           >
-            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
               <polyline points="15 18 9 12 15 6" />
             </svg>
           </button>
@@ -215,7 +217,7 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
               zIndex: 10, ...iconBtn, borderRadius: '50%',
             }}
           >
-            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
               <polyline points="9 18 15 12 9 6" />
             </svg>
           </button>

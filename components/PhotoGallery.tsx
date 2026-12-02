@@ -35,18 +35,26 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
   const photo = photos[current]
   if (!photo) return null
 
-  // Chaque photo occupe 1/3 du conteneur.
-  // translateX (% du strip) pour centrer la photo courante : (1 - current) * (100 / N)
   const N = photos.length
+  // Chaque slot = 1/3 du conteneur.
+  // translateX (% du strip) pour centrer la photo courante.
   const stripTranslateX = `${(1 - current) * (100 / N)}%`
+
+  // La photo centrale est agrandie (scale 1.8 → ~60 % du conteneur).
+  // Les photos adjacentes sont à 1/3 de sa taille (scale 0.6 → ~20 %).
+  const scaleOf = (idx: number) => {
+    const d = Math.abs(idx - current)
+    if (d === 0) return 1.8
+    if (d === 1) return 0.6
+    return 0.2
+  }
 
   const iconBtn: React.CSSProperties = {
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     width: 36, height: 36, borderRadius: 8,
     background: 'rgba(255,255,255,0.15)',
     border: '1px solid rgba(255,255,255,0.25)',
-    color: 'white', cursor: 'pointer',
-    flexShrink: 0,
+    color: 'white', cursor: 'pointer', flexShrink: 0,
   }
 
   return createPortal(
@@ -73,21 +81,7 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
             </p>
           )}
         </div>
-        <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
-          {photo.photo_url && (
-            <a
-              href={photo.photo_url}
-              target="_blank"
-              rel="noreferrer"
-              style={{ ...iconBtn, textDecoration: 'none' }}
-              title="Ouvrir en plein écran"
-              onClick={e => e.stopPropagation()}
-            >
-              <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
-              </svg>
-            </a>
-          )}
+        <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={onClose} style={{ ...iconBtn, border: 'none' }} aria-label="Fermer">
             <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
               <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
@@ -96,25 +90,28 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
         </div>
       </div>
 
-      {/* ── Carrousel 3 photos ── */}
+      {/* ── Carrousel ── */}
       <div
         style={{ flex: 1, overflow: 'hidden', position: 'relative', display: 'flex', alignItems: 'center', minHeight: 0 }}
         onClick={e => e.stopPropagation()}
       >
-        {/* Strip : toutes les photos en ligne, chacune = 1/3 du conteneur */}
+        {/* Strip : toutes les photos, chaque slot = 1/3 du conteneur */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             width: `${N * 33.333}%`,
+            overflow: 'visible',
             transform: `translateX(${stripTranslateX})`,
             transition: 'transform 320ms cubic-bezier(0.4, 0, 0.2, 1)',
           }}
         >
           {photos.map((p, idx) => {
-            const dist = Math.abs(idx - current)
-            const isCenter = dist === 0
-            const isAdjacent = dist === 1
+            const isCenter = idx === current
+            const isAdjacent = Math.abs(idx - current) === 1
+            const scale = scaleOf(idx)
+            const opacity = isCenter ? 1 : (isAdjacent ? 0.5 : 0)
+
             return (
               <div
                 key={p.id}
@@ -124,14 +121,21 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  padding: isCenter ? '0 10px' : '0 6px',
-                  opacity: isCenter ? 1 : (isAdjacent ? 0.5 : 0),
-                  transform: isCenter ? 'scale(1)' : (isAdjacent ? 'scale(0.80)' : 'scale(0.5)'),
+                  position: 'relative',
+                  zIndex: isCenter ? 2 : 1,
+                  opacity,
+                  transform: `scale(${scale})`,
                   transition: 'opacity 320ms, transform 320ms',
-                  cursor: isAdjacent ? 'pointer' : 'default',
-                  pointerEvents: isAdjacent ? 'auto' : 'none',
+                  cursor: isCenter ? 'zoom-in' : (isAdjacent ? 'pointer' : 'default'),
+                  pointerEvents: isCenter || isAdjacent ? 'auto' : 'none',
                 }}
-                onClick={isAdjacent ? () => setCurrent(idx) : undefined}
+                onClick={
+                  isCenter
+                    ? e => { e.stopPropagation(); if (p.photo_url) window.open(p.photo_url, '_blank') }
+                    : isAdjacent
+                      ? e => { e.stopPropagation(); setCurrent(idx) }
+                      : undefined
+                }
               >
                 {p.photo_url ? (
                   <img
@@ -141,7 +145,7 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
                       maxWidth: '100%',
                       maxHeight: 'calc(100vh - 180px)',
                       objectFit: 'contain',
-                      borderRadius: 10,
+                      borderRadius: 8,
                       display: 'block',
                       pointerEvents: 'none',
                     }}
@@ -163,7 +167,7 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
             aria-label="Photo précédente"
             style={{
               position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)',
-              zIndex: 2, ...iconBtn, borderRadius: '50%', width: 34, height: 34,
+              zIndex: 10, ...iconBtn, borderRadius: '50%', width: 34, height: 34,
             }}
           >
             <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
@@ -179,7 +183,7 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
             aria-label="Photo suivante"
             style={{
               position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)',
-              zIndex: 2, ...iconBtn, borderRadius: '50%', width: 34, height: 34,
+              zIndex: 10, ...iconBtn, borderRadius: '50%', width: 34, height: 34,
             }}
           >
             <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
@@ -189,7 +193,7 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
         )}
       </div>
 
-      {/* ── Indicateurs (points) ── */}
+      {/* ── Points de navigation ── */}
       {N > 1 && (
         <div
           style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 6, padding: '10px 16px 16px', flexShrink: 0 }}
@@ -202,12 +206,9 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
               aria-label={`Photo ${idx + 1}`}
               style={{
                 width: idx === current ? 18 : 6,
-                height: 6,
-                borderRadius: 3,
+                height: 6, borderRadius: 3,
                 background: idx === current ? 'white' : 'rgba(255,255,255,0.35)',
-                border: 'none',
-                cursor: 'pointer',
-                padding: 0,
+                border: 'none', cursor: 'pointer', padding: 0,
                 transition: 'width 220ms, background 220ms',
               }}
             />

@@ -230,6 +230,23 @@ export async function movePhoto(photoId: string, itemId: string, direction: 'lef
   }
 }
 
+export async function reorderPhotos(itemId: string, photoIds: string[]): Promise<{ error: string | null }> {
+  try {
+    await requireAdmin()
+    const adminSupabase = await createAdminClient()
+    await Promise.all(
+      photoIds.map((id, position) =>
+        adminSupabase.from('item_photos').update({ position }).eq('id', id).eq('item_id', itemId)
+      )
+    )
+    revalidatePath('/catalogue')
+    revalidatePath('/admin')
+    return { error: null }
+  } catch (e) {
+    return { error: `Exception: ${e instanceof Error ? e.message : String(e)}` }
+  }
+}
+
 export async function updateItemStatus(itemId: string, status: 'available' | 'chosen') {
   await requireAdmin()
   const adminSupabase = await createAdminClient()

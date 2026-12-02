@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import type { ItemPhoto } from '@/types'
 
 interface Props {
@@ -35,7 +36,7 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
   const photo = photos[current]
   if (!photo) return null
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 flex flex-col"
       style={{ zIndex: 1000, background: 'rgba(0,0,0,0.95)' }}
@@ -152,6 +153,7 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
           ))}
         </div>
       )}
-    </div>
+    </div>,
+    document.body
   )
 }

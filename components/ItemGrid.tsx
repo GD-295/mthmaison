@@ -4,16 +4,21 @@ import { useState, useTransition } from 'react'
 import ItemCard from './ItemCard'
 import PhotoGallery from './PhotoGallery'
 import { toggleInterest } from '@/lib/actions'
-import type { ItemWithInterests } from '@/types'
+import type { ItemWithInterests, ItemPhoto } from '@/types'
 
 interface Props {
   items: ItemWithInterests[]
   isAdmin: boolean
 }
 
-export default function ItemGrid({ items: initial, isAdmin }: Props) {
+interface GalleryState {
+  title: string
+  photos: ItemPhoto[]
+}
+
+export default function ItemGrid({ items: initial }: Props) {
   const [items, setItems] = useState(initial)
-  const [galleryItem, setGalleryItem] = useState<ItemWithInterests | null>(null)
+  const [gallery, setGallery] = useState<GalleryState | null>(null)
   const [, startTransition] = useTransition()
 
   const handleToggle = (itemId: string, currentlyInterested: boolean) => {
@@ -35,6 +40,28 @@ export default function ItemGrid({ items: initial, isAdmin }: Props) {
     })
   }
 
+  const handleOpenGallery = (item: ItemWithInterests) => {
+    // Si item_photos renseigné, on l'utilise
+    if (item.photos.length > 0) {
+      setGallery({ title: item.title, photos: item.photos })
+      return
+    }
+    // Fallback : construire une photo virtuelle depuis photoUrl
+    if (item.photoUrl && item.photo_path) {
+      setGallery({
+        title: item.title,
+        photos: [{
+          id: `${item.id}_cover`,
+          item_id: item.id,
+          photo_path: item.photo_path,
+          photo_url: item.photoUrl,
+          position: 0,
+          is_cover: true,
+        }],
+      })
+    }
+  }
+
   if (items.length === 0) {
     return (
       <div className="text-center py-16">
@@ -48,29 +75,23 @@ export default function ItemGrid({ items: initial, isAdmin }: Props) {
 
   return (
     <>
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: '5px',
-        }}
-      >
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '5px' }}>
         {items.map((item) => (
           <ItemCard
             key={item.id}
             item={item}
             onToggleInterest={handleToggle}
-            onOpenGallery={setGalleryItem}
+            onOpenGallery={handleOpenGallery}
           />
         ))}
       </div>
 
-      {galleryItem && galleryItem.photos.length > 0 && (
+      {gallery && (
         <PhotoGallery
-          photos={galleryItem.photos}
-          title={galleryItem.title}
+          photos={gallery.photos}
+          title={gallery.title}
           initialIndex={0}
-          onClose={() => setGalleryItem(null)}
+          onClose={() => setGallery(null)}
         />
       )}
     </>

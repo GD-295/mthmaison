@@ -57,7 +57,7 @@ export default function AuthForm() {
   }
 
   return (
-    <div className="bg-white rounded-2xl overflow-hidden" style={{ boxShadow: '0 20px 60px rgba(0,0,0,0.3), 0 4px 12px rgba(0,0,0,0.15)' }}>
+    <div className="bg-white rounded-2xl overflow-hidden" style={{ boxShadow: '0 8px 32px rgba(90,70,40,0.12), 0 2px 8px rgba(90,70,40,0.08)', border: '1px solid #E8E0D0' }}>
       <form onSubmit={handleSubmit} className="p-6 space-y-4">
 
         {/* Email */}

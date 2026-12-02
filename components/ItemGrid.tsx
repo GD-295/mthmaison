@@ -41,19 +41,17 @@ export default function ItemGrid({ items: initial }: Props) {
   }
 
   const handleOpenGallery = (item: ItemWithInterests) => {
-    // Si item_photos renseigné, on l'utilise
     if (item.photos.length > 0) {
       setGallery({ title: item.title, photos: item.photos })
       return
     }
-    // Fallback : construire une photo virtuelle depuis photoUrl
-    if (item.photoUrl && item.photo_path) {
+    if (item.photoUrl) {
       setGallery({
         title: item.title,
         photos: [{
           id: `${item.id}_cover`,
           item_id: item.id,
-          photo_path: item.photo_path,
+          photo_path: item.photo_path ?? '',
           photo_url: item.photoUrl,
           position: 0,
           is_cover: true,

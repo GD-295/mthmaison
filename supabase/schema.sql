@@ -70,6 +70,10 @@ CREATE POLICY "item_photos_select_authenticated"
   ON public.item_photos FOR SELECT
   TO authenticated USING (true);
 
+GRANT ALL PRIVILEGES ON public.item_photos TO service_role;
+GRANT ALL PRIVILEGES ON public.item_photos TO authenticated;
+GRANT ALL PRIVILEGES ON public.item_photos TO anon;
+
 -- ── Migration : photos existantes → item_photos ───────────────────
 -- À exécuter UNE SEULE FOIS après création de la table
 -- INSERT INTO public.item_photos (item_id, photo_path, position, is_cover)

@@ -297,28 +297,27 @@ export default function AdminPanel({ items: initial }: { items: ItemWithInterest
                     </div>
                   )}
 
-                  {/* Si aucune photo du tout */}
+                  {/* Si aucune photo : grand bouton visible */}
                   {item.photos.length === 0 && (
-                    <div className="flex items-center gap-2">
-                      <div className="w-16 h-16 bg-slate-100 rounded-lg flex items-center justify-center border border-slate-200 shrink-0">
-                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#CBD5E1" strokeWidth="1.5">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909" />
-                        </svg>
-                      </div>
+                    <>
                       <button
                         type="button"
                         onClick={() => addPhotoInputRefs.current[item.id]?.click()}
                         disabled={isPending}
-                        className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                        className="w-full border-2 border-dashed border-slate-200 rounded-lg p-5 text-center hover:border-blue-400 hover:bg-blue-50 transition"
                       >
-                        + Ajouter une photo
+                        <svg className="mx-auto mb-1.5 text-slate-300" width="26" height="26" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z" />
+                        </svg>
+                        <span className="text-sm text-slate-500 font-medium">+ Ajouter une photo</span>
                       </button>
                       <input
                         ref={(el) => { addPhotoInputRefs.current[item.id] = el }}
                         type="file" accept="image/*" capture="environment" className="hidden"
                         onChange={(e) => handleAddPhoto(item.id, e)}
                       />
-                    </div>
+                    </>
                   )}
                 </div>
 

@@ -31,7 +31,9 @@ export default async function AdminPage() {
         .order('position', { ascending: true })
     : { data: [] }
 
-  const allPaths = (allPhotos || []).map((p) => p.photo_path).filter((p): p is string => p !== null)
+  const photoPaths = (allPhotos || []).map((p) => p.photo_path).filter((p): p is string => !!p)
+  const coverPaths = (rawItems || []).map((i) => i.photo_path).filter((p): p is string => !!p)
+  const allPaths = [...new Set([...photoPaths, ...coverPaths])]
   const signedMap = new Map<string, string>()
   if (allPaths.length > 0) {
     const { data: signedUrls } = await adminSupabase.storage

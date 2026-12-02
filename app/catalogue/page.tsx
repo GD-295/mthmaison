@@ -38,7 +38,10 @@ export default async function CataloguePage() {
     : { data: [] }
 
   // Générer les URLs signées pour toutes les photos en batch
-  const allPaths = (allPhotos || []).map((p) => p.photo_path).filter((p): p is string => p !== null)
+  // Inclut les chemins de item_photos + items.photo_path (fallback si migration pas encore faite)
+  const photoPaths = (allPhotos || []).map((p) => p.photo_path).filter((p): p is string => !!p)
+  const coverPaths = (rawItems || []).map((i) => i.photo_path).filter((p): p is string => !!p)
+  const allPaths = [...new Set([...photoPaths, ...coverPaths])]
   const signedMap = new Map<string, string>()
   if (allPaths.length > 0) {
     const { data: signedUrls } = await adminSupabase.storage

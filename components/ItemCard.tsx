@@ -14,15 +14,20 @@ export default function ItemCard({ item, onToggleInterest, onOpenGallery }: Prop
   return (
     <article className="bg-white rounded-lg border border-slate-200 flex flex-col">
 
-      {/* Titre + famille — 1 ligne fixe */}
-      <div className="flex items-center gap-1 px-2 py-1.5" style={{ minHeight: 28 }}>
-        <p className="text-[10px] font-semibold text-slate-700 truncate flex-1 min-w-0">
+      {/* Titre + famille */}
+      <div className="px-2 pt-2 pb-1.5">
+        <p className="text-[13px] font-bold text-slate-800 leading-tight" style={{
+          display: '-webkit-box',
+          WebkitLineClamp: 2,
+          WebkitBoxOrient: 'vertical',
+          overflow: 'hidden',
+        }}>
           {item.title}
         </p>
         {item.origine && (
-          <span className="text-[8px] font-medium text-blue-500 shrink-0 truncate" style={{ maxWidth: '42%' }}>
+          <p className="text-[10px] font-medium text-blue-500 truncate mt-0.5">
             {item.origine}
-          </span>
+          </p>
         )}
       </div>
 
@@ -107,7 +112,7 @@ export default function ItemCard({ item, onToggleInterest, onOpenGallery }: Prop
 
       {/* Description — 1 ligne max */}
       {item.description && (
-        <p className="text-[9px] text-slate-500 truncate px-2 py-1">
+        <p className="text-[11px] text-slate-500 truncate px-2 pb-2">
           {item.description}
         </p>
       )}

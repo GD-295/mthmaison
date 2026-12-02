@@ -132,6 +132,7 @@ export default function PhotoGallery({ photos, title, initialIndex = 0, onClose 
             display: 'flex',
             alignItems: 'center',
             width: `${N * 33.333}%`,
+            flexShrink: 0,       // empêche le carrousel de comprimer le strip
             overflow: 'visible',
             transform: `translateX(${stripTranslateX})`,
             transition: 'transform 320ms cubic-bezier(0.4, 0, 0.2, 1)',

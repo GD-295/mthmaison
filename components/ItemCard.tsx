@@ -113,7 +113,7 @@ export default function ItemCard({ item, onToggleInterest, onOpenGallery }: Prop
 
       {/* Description — 1 ligne max */}
       {item.description && (
-        <p className="text-slate-500 truncate px-2 pb-2" style={{ fontSize: 'clamp(11px, 3.2vw, 13px)' }}>
+        <p className="text-slate-500 px-2 pb-2" style={{ fontSize: 'clamp(11px, 3.2vw, 13px)', lineHeight: 1.4 }}>
           {item.description}
         </p>
       )}
